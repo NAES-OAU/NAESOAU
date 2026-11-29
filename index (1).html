@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NAES-OAU – Entrepreneurship Students, OAU</title>
+<link rel="icon" href="logo.png">
+<meta name="description" content="Register, pay your dues, download your receipt and speak up. The Home of Entrepreneurship Students in OAU.">
+<meta name="theme-color" content="#2a1a77">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NAES-OAU">
+<meta property="og:title" content="NAES-OAU – Entrepreneurship Students, OAU">
+<meta property="og:description" content="Register, pay your dues, download your receipt and speak up. The Home of Entrepreneurship Students in OAU.">
+<meta property="og:image" content="https://naesoau1.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.exec a.wa{display:inline-block;margin-top:10px;padding:7px 12px;border:1.5px solid var(--gold);border-radius:999px;color:var(--goldtext,var(--gold));font-weight:600;font-size:13px;line-height:1.3;text-decoration:none}
+.exec a.wa:hover,.exec a.wa:focus-visible{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+</style>
+<style>
+/* Full-width homepage header; keep the existing three-dot menu control */
+body.home header{
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  margin:0;
+  padding:10px clamp(18px,5vw,76px);
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+body.home header .brand{flex:1;min-width:0}
+body.home header .menu-btn{
+  display:flex;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  align-items:center;
+  justify-content:center;
+  margin-left:auto;
+  position:relative;
+  z-index:45;
+  cursor:pointer;
+}
+body.home .scrim{z-index:50}
+body.home .drawer{z-index:60}
+
+/* Spacious hero: welcome copy on the left, larger photos on the right */
+body.home .hero{
+  width:100%;
+  max-width:1500px;
+  box-sizing:border-box;
+  margin:0 auto;
+  padding:clamp(28px,4vw,64px) clamp(20px,5vw,76px);
+  display:grid;
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  gap:clamp(28px,4vw,64px);
+  align-items:center;
+}
+body.home .hero-text{min-width:0;max-width:620px}
+body.home .hero-text .pill{margin-top:0;margin-bottom:20px}
+body.home .hero-text h1{
+  font-size:clamp(42px,5.2vw,76px);
+  line-height:1.04;
+  letter-spacing:-.035em;
+  max-width:11ch;
+  margin:16px 0 20px;
+}
+body.home .hero-text .lead{
+  max-width:42ch;
+  font-size:clamp(17px,1.4vw,21px);
+  line-height:1.65;
+  margin-bottom:0;
+}
+body.home .slides{
+  position:relative;
+  width:100%;
+  min-width:0;
+  aspect-ratio:16/10;
+  max-height:650px;
+  overflow:hidden;
+  border-radius:22px;
+  border:2px solid var(--gold);
+  box-shadow:0 12px 36px var(--glow);
+  background:var(--surface);
+}
+body.home .slides::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:64px;
+  background:linear-gradient(transparent,rgba(0,0,0,.45));
+  pointer-events:none;
+}
+body.home .slides .slide{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  opacity:0;
+  transition:opacity .9s ease;
+}
+body.home .slides .slide.on{opacity:1}
+body.home .slides .dots{
+  position:absolute;left:0;right:0;bottom:12px;
+  display:flex;justify-content:center;gap:10px;z-index:2;
+}
+body.home .slides .dots button{
+  width:14px;height:14px;padding:0;border-radius:50%;
+  border:2px solid #fff;background:rgba(255,255,255,.3);cursor:pointer;
+}
+body.home .slides .dots button[aria-current="true"]{background:#fff}
+body.home .slides .pp{
+  position:absolute;right:12px;bottom:8px;z-index:2;
+  font:600 12px "Bricolage Grotesque",system-ui,sans-serif;
+  color:#fff;background:rgba(0,0,0,.45);
+  border:1.5px solid #fff;border-radius:999px;padding:4px 10px;cursor:pointer;
+}
+body.home .slides button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Tablets */
+@media(max-width:900px){
+  body.home .hero{
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:24px;padding:32px 24px;
+  }
+  body.home .hero-text h1{font-size:clamp(38px,5vw,54px)}
+}
+/* Phones: stack the message and photo, preserve the menu button */
+@media(max-width:650px){
+  body.home header{padding:10px 16px}
+  body.home .hero{
+    grid-template-columns:1fr;
+    gap:22px;
+    padding:26px 18px;
+  }
+  body.home .hero-text{max-width:none}
+  body.home .hero-text h1{font-size:clamp(40px,10vw,54px);max-width:13ch}
+  body.home .hero-text .lead{font-size:17px}
+  body.home .slides{aspect-ratio:4/3;max-height:440px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.home .slides .slide{transition:none}
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="naes-oau-shared-header">
+/* Shared NAES-OAU header: matched to the Welcome page */
+header{
+  position:sticky!important;top:0!important;z-index:70!important;
+  width:100%!important;max-width:none!important;min-height:64px;
+  display:flex!important;align-items:center!important;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) clamp(18px,4vw,64px) 10px!important;
+  background:var(--bg,#fff)!important;border-bottom:1px solid var(--line,#e8e5f0)!important;
+}
+header>a:first-child{display:block!important;flex:none!important;line-height:0}
+header .logo{display:block!important;width:44px!important;height:44px!important;min-width:44px;object-fit:contain;border-radius:50%;flex:none!important}
+header .brand{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  min-width:0;text-decoration:none!important;color:var(--ink,#21194a)!important;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;
+  font-size:20px!important;font-weight:800!important;line-height:1.15!important;
+  letter-spacing:-.035em!important;
+}
+header .brand b{font:800 20px/1.15 'Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.035em!important}
+header .brand small{display:block!important;margin-top:3px!important;color:var(--muted,#686477)!important;font:600 11px/1.3 'Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:0!important}
+header nav.top{display:none!important}
+header .menu-btn{display:grid!important;flex:none!important;margin-left:auto!important;width:44px!important;height:44px!important;padding:0!important;place-content:center!important;gap:5px!important;border:1px solid var(--line,#ddd6c4)!important;border-radius:12px!important;background:var(--surface,#fff)!important;cursor:pointer}
+header .menu-btn span{display:block!important;width:20px!important;height:2px!important;border-radius:2px!important;background:var(--ink,#21194a)!important}
+@media(max-width:420px){header{gap:9px;padding-left:14px!important;padding-right:14px!important}header .logo{width:40px!important;height:40px!important;min-width:40px}header .brand,header .brand b{font-size:18px!important}header .brand small{font-size:10px!important}}
+</style>
+
+<style id="homepage-enhancements">
+body.home{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+body.home .hero{max-width:1560px;padding-top:clamp(38px,5vw,76px);padding-bottom:clamp(42px,5vw,76px)}
+.home-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:28px}
+.home-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:12px;text-decoration:none;font:700 14px 'Plus Jakarta Sans',sans-serif;transition:transform .18s ease,box-shadow .18s ease}
+.home-btn:hover{transform:translateY(-2px)}
+.home-btn-primary{background:var(--accent,#2a1a77);color:#fff;box-shadow:0 8px 20px rgba(42,26,119,.18)}
+.home-btn-secondary{background:var(--surface,#fff);color:var(--ink,#21194a);border:1px solid var(--line,#e8e5f0)}
+.home-text-link{padding:10px 4px;color:var(--accent,#2a1a77);font-weight:700;font-size:14px;text-decoration:none}
+.home-content{width:min(100% - 40px,1400px);max-width:1400px;margin:0 auto;padding:12px 0 60px}
+.home-section-heading{margin-bottom:24px}
+.home-eyebrow{display:inline-block;color:var(--accent,#2a1a77);font-size:11px;font-weight:800;letter-spacing:.13em;margin-bottom:9px}
+.home-section-heading h2,.home-announcements h2,.home-about h2,.home-coming-soon h2{margin:0 0 9px;font:800 clamp(25px,3vw,36px)/1.15 'Plus Jakarta Sans',sans-serif;letter-spacing:-.035em;color:var(--ink,#21194a)}
+.home-section-heading p,.home-announcements p,.home-about p,.home-coming-soon p{margin:0;color:var(--muted,#686477);font-size:15px;line-height:1.7;max-width:65ch}
+.home-quick{padding:28px 0 54px}
+.home-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.home-quick-card{display:flex;min-height:205px;flex-direction:column;align-items:flex-start;padding:22px;border:1px solid var(--line,#e8e5f0);border-radius:18px;background:var(--surface,#fff);text-decoration:none;color:var(--ink,#21194a);box-shadow:0 5px 18px rgba(30,20,70,.045);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.home-quick-card:hover{transform:translateY(-4px);border-color:var(--gold,#c8a64b);box-shadow:0 12px 28px rgba(30,20,70,.09)}
+.home-card-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:18px;border-radius:13px;background:rgba(42,26,119,.08);color:var(--accent,#2a1a77);font-size:22px;font-weight:800}
+.home-quick-card b{font-size:17px;margin-bottom:7px}.home-quick-card>span:not(.home-card-icon){font-size:13px;line-height:1.6;color:var(--muted,#686477)}
+.home-quick-card em{margin-top:auto;padding-top:16px;font-style:normal;color:var(--accent,#2a1a77);font-size:13px;font-weight:800}
+.home-announcements{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:0 0 62px;padding:clamp(22px,4vw,42px);border-radius:22px;background:linear-gradient(120deg,rgba(42,26,119,.07),rgba(201,166,75,.12));border:1px solid rgba(42,26,119,.09)}
+.home-announcement-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px;border:1px dashed rgba(42,26,119,.25);border-radius:16px;background:rgba(255,255,255,.72)}
+.home-announcement-empty>span{font-size:25px;color:var(--accent,#2a1a77)}.home-announcement-empty b{font-size:15px;color:var(--ink,#21194a)}.home-announcement-empty small{font-size:13px;line-height:1.55;color:var(--muted,#686477)}
+.home-executives{padding:0 0 54px}.home-executives .execs{margin-top:20px}
+.home-about{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:clamp(24px,4vw,42px);margin:0 0 22px;border:1px solid var(--line,#e8e5f0);border-radius:20px;background:var(--surface,#fff)}
+.home-about>div{max-width:760px}.home-about .home-btn{flex:none}
+.home-coming-soon{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0 12px;border-top:1px solid var(--line,#e8e5f0)}
+.home-coming-soon h2{font-size:23px}.home-coming-soon p{font-size:14px}.home-coming-tag{white-space:nowrap;padding:8px 13px;border-radius:999px;background:rgba(42,26,119,.08);color:var(--accent,#2a1a77);font-size:12px;font-weight:800}
+.home-footer{width:100%;margin:0!important;padding:30px clamp(20px,5vw,76px)!important;background:#17113e;color:#fff;box-sizing:border-box}
+.home-footer-inner{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:18px 30px;align-items:center}
+.home-footer-inner>div>b{font-size:20px;font-weight:800;letter-spacing:-.03em}.home-footer-inner p{margin:5px 0 0;color:rgba(255,255,255,.7);font-size:12px}
+.home-footer-inner nav{display:flex;flex-wrap:wrap;gap:10px 20px}.home-footer-inner nav a{color:#fff;text-decoration:none;font-size:13px;font-weight:600}.home-footer-inner nav a:hover{text-decoration:underline}
+.home-footer-inner>small{grid-column:1/-1;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.65);font-size:11px}
+@media(max-width:950px){.home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-announcements{grid-template-columns:1fr}.home-footer-inner{grid-template-columns:1fr}.home-footer-inner>small{grid-column:auto}}
+@media(max-width:650px){body.home .hero{padding-top:28px}.home-content{width:calc(100% - 32px);padding-bottom:38px}.home-hero-actions{gap:9px}.home-btn{min-height:46px;padding:0 15px}.home-text-link{width:100%;padding-left:2px}.home-quick{padding:16px 0 38px}.home-quick-grid{gap:11px}.home-quick-card{min-height:190px;padding:16px}.home-announcements{margin-bottom:42px;padding:20px;gap:18px}.home-executives{padding-bottom:38px}.home-about{align-items:flex-start;flex-direction:column;margin-bottom:20px}.home-coming-soon{align-items:flex-start;flex-direction:column}.home-footer{padding:26px 18px!important}.home-footer-inner nav{gap:12px 16px}}
+@media(max-width:390px){.home-quick-grid{grid-template-columns:1fr}.home-quick-card{min-height:150px}.home-hero-actions .home-btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.home-btn,.home-quick-card{transition:none}}
+</style>
+
+
+<style id="naes-duedc-inspired-home">
+:root{--naes-purple:#4b168f;--naes-orange:#ff650e;--naes-lavender:#f8f4ff}
+body.home{background:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+body.home header{padding:9px clamp(18px,4vw,58px)!important;min-height:62px;background:rgba(255,255,255,.96)!important}
+body.home header .logo{width:48px!important;height:48px!important;min-width:48px}
+body.home header .brand{color:var(--naes-purple)!important;font-size:20px!important}
+body.home header nav.top{display:flex!important;align-items:center;justify-content:center;gap:clamp(14px,2.5vw,34px);margin-left:auto;margin-right:20px}
+body.home header nav.top a{font:600 13px 'Plus Jakarta Sans',sans-serif;color:#40394c;text-decoration:none;white-space:nowrap;padding:10px 0;position:relative}
+body.home header nav.top a:hover,body.home header nav.top a[aria-current="page"]{color:var(--naes-purple)}
+body.home header nav.top a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--naes-orange);border-radius:4px}
+body.home header .menu-btn{width:40px!important;height:40px!important;border:0!important;background:transparent!important;border-radius:50%!important}
+body.home header .menu-btn span{background:var(--naes-purple)!important}
+body.home .hero{
+ position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;
+ min-height:480px;padding:clamp(54px,7vw,96px) clamp(22px,5vw,76px);
+ grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(30px,5vw,78px);
+ background:
+ radial-gradient(circle at 76% 15%,rgba(113,65,175,.10) 0 11%,transparent 11.2%),
+ radial-gradient(circle at 9% 95%,rgba(255,101,14,.10) 0 15%,transparent 15.2%),
+ linear-gradient(112deg,#fbf9ff 0%,#f6f0ff 100%);
+}
+body.home .hero::before,body.home .hero::after{content:"";position:absolute;z-index:-1;border:1px solid rgba(83,43,145,.10);border-radius:50%;pointer-events:none}
+body.home .hero::before{width:480px;height:480px;right:-220px;top:-250px}
+body.home .hero::after{width:420px;height:420px;left:-250px;bottom:-300px;border-color:rgba(255,101,14,.18)}
+body.home .hero-text{max-width:650px}
+body.home .hero-text .pill{display:inline-flex;background:#eee0ff;color:#4b168f;border-radius:999px;padding:7px 13px;font-size:10px;font-weight:800;letter-spacing:.11em}
+body.home .hero-text h1{max-width:11ch;margin:18px 0 18px;color:#4b168f;font-size:clamp(44px,5.2vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.055em}
+body.home .hero-text h1 .hero-orange{color:var(--naes-orange)}
+body.home .hero-text .lead{max-width:47ch;color:#686174;font-size:clamp(15px,1.25vw,18px);line-height:1.75}
+body.home .hero-tagline{display:flex;align-items:center;gap:10px;margin:24px 0 0;color:#8664a9;font-size:10px;font-weight:800;letter-spacing:.19em}
+body.home .hero-tagline span{width:26px;height:1px;background:#ff9b6a}
+body.home .home-hero-actions{margin-top:23px}
+body.home .home-btn-primary{background:var(--naes-purple)}
+body.home .slides{position:relative;isolation:isolate;overflow:visible;aspect-ratio:1.28/1;max-height:520px;border:3px solid #fff;border-radius:16px;background:#fff;box-shadow:0 18px 42px rgba(45,22,83,.16)}
+body.home .slides::before,body.home .slides::after{content:"";position:absolute;inset:10px -13px -10px 13px;border:2px solid #fff;border-radius:16px;background:#e8dcf4;z-index:-1;box-shadow:0 12px 28px rgba(45,22,83,.10)}
+body.home .slides::after{inset:20px -23px -19px 23px;background:#f0d9ce;z-index:-2;opacity:.9;height:auto}
+body.home .slides .slide{border-radius:12px}
+body.home .slides .dots{bottom:-34px}
+body.home .slides .dots button{width:9px;height:9px;border:0;background:#cbb6df}
+body.home .slides .dots button[aria-current="true"]{width:22px;border-radius:999px;background:var(--naes-purple)}
+body.home .slides .pp{bottom:-42px;right:0;background:var(--naes-purple)}
+body.home .home-content{padding-top:38px}
+@media(max-width:900px){
+ body.home header nav.top{gap:13px;margin-right:8px}
+ body.home header nav.top a{font-size:11px}
+ body.home .hero{min-height:420px;gap:28px;padding-left:28px;padding-right:38px}
+ body.home .hero-text h1{font-size:clamp(40px,5vw,58px)}
+}
+@media(max-width:700px){
+ body.home header nav.top{display:none!important}
+ body.home header .menu-btn{display:grid!important}
+ body.home .hero{grid-template-columns:1fr;min-height:0;padding:42px 22px 60px;gap:28px}
+ body.home .hero-text h1{font-size:clamp(43px,11vw,60px);max-width:12ch}
+ body.home .slides{width:calc(100% - 22px);margin:0 10px 24px 0;aspect-ratio:1.25/1}
+ body.home .home-content{padding-top:24px}
+}
+@media(prefers-reduced-motion:reduce){body.home .slides .slide{transition:none}}
+</style>
+
+</head>
+<body class="home">
+<header>
+  <a href="index.html" aria-label="NAES-OAU home"><img class="logo" alt="NAES-OAU logo" src="logo.png"></a>
+  <a class="brand" href="index.html"><b>NAES-OAU</b><small>Entrepreneurship Students · Ile-Ife</small></a>
+  <nav class="top" aria-label="Main">
+    <a class="nav-home" href="index.html" aria-current="page">Home</a>
+    <a href="#event-tickets">Events</a>
+    <a href="#executivesTitle">Team Members</a>
+    <a href="about.html">About Us</a>
+    <a href="#heroSlides">Gallery</a>
+    <a href="speak.html">Contact Us</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="menu" aria-label="Pages">
+  <div class="drawer-top"><b>Menu</b><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
+  <a href="index.html" aria-current="page">Home</a>
+  <a href="welcome.html">Welcome</a>
+  <a href="register.html">Register</a>
+  <a href="pay.html">Pay Dues</a>
+  <a href="receipt.html">Receipt</a>
+  <a href="verify.html">Verify Receipt</a>
+  <a href="speak.html">Speak Up</a>
+  <a href="about.html">About</a>
+  <a class="btn signin" href="admin.html">Sign in</a>
+  <div class="drawer-foot" id="menuWho"></div>
+</nav>
+<section class="hero">
+  <div class="hero-text">
+    <span class="pill">THE INNOVATION CATALYST</span>
+    <h1>Fueling the <span class="hero-orange">Next Generation</span> of Entrepreneurs.</h1>
+    <p class="lead">Bridging the gap between academic learning and entrepreneurial reality. Join a community of innovators, thinkers and builders at Obafemi Awolowo University.</p>
+    <p class="hero-tagline"><span></span> BUILT FOR BOLD MOVES <span></span></p>
+    <div class="home-hero-actions" aria-label="Quick actions">
+      <a class="home-btn home-btn-primary" href="register.html">Register as a Member <span aria-hidden="true">→</span></a>
+      <a class="home-btn home-btn-secondary" href="pay.html">Pay Dues</a>
+      <a class="home-text-link" href="receipt.html">Get Your Receipt</a>
+    </div>
+  </div>
+  <div class="slides" id="heroSlides" role="region" aria-roledescription="carousel" aria-label="NAES-OAU photos">
+    <img class="slide on" src="hero.jpg" alt="Five entrepreneurship students reading together in front of the Institute for Entrepreneurship and Development Studies sign at OAU" width="1024" height="768" fetchpriority="high">
+  </div>
+</section>
+<main class="wrap home-content">
+  <section class="home-quick" aria-labelledby="quickTitle">
+    <div class="home-section-heading">
+      <span class="home-eyebrow">GET STARTED</span>
+      <h2 id="quickTitle">What would you like to do?</h2>
+      <p>Access the services you need without searching through the menu.</p>
+    </div>
+    <div class="home-quick-grid">
+      <a class="home-quick-card" href="register.html"><span class="home-card-icon" aria-hidden="true">✦</span><b>Membership</b><span>Register and become part of NAES-OAU.</span><em>Register now →</em></a>
+      <a class="home-quick-card" href="pay.html"><span class="home-card-icon" aria-hidden="true">₦</span><b>Pay Dues</b><span>View payment details and submit your payment receipt.</span><em>Make payment →</em></a>
+      <a class="home-quick-card" href="receipt.html"><span class="home-card-icon" aria-hidden="true">▤</span><b>Receipts</b><span>Retrieve and download your payment receipt.</span><em>Get receipt →</em></a>
+      <a class="home-quick-card" href="speak.html"><span class="home-card-icon" aria-hidden="true">✉</span><b>Speak Up</b><span>Send a suggestion, question or feedback to the executives.</span><em>Share your thoughts →</em></a>
+    </div>
+  </section>
+
+  <section class="home-announcements" aria-labelledby="announcementsTitle">
+    <div class="home-announcement-copy">
+      <span class="home-eyebrow">STAY INFORMED</span>
+      <h2 id="announcementsTitle">Announcements &amp; Upcoming Events</h2>
+      <p>Check this space for official updates, important dates and information from the Central Executive Council.</p>
+    </div>
+    <div class="home-announcement-empty"><span aria-hidden="true">✧</span><b>Updates will appear here</b><small>There are no new announcements at the moment. Please check back soon.</small></div>
+  </section>
+
+  <section class="home-executives" aria-labelledby="executivesTitle">
+    <div class="home-section-heading">
+      <span class="home-eyebrow">TEAM IMPETUS ’26</span>
+      <h2 id="executivesTitle">Meet the Executives</h2>
+      <p>The Central Executive Council NAES-OAU 2026/2027. Reach out to your representatives.</p>
+    </div>
+  <p class="sub">The Central Executive Council NAES-OAU 2026/2027. TEAM IMPETUS ’26.</p>
+  <div class="execs">
+    <div class="exec lead-exec"><img src="images/exec-ogundeji.jpg" alt="Ogundeji Samuel Oluwatimilehin" width="128" height="128" loading="lazy"><b>Ogundeji Samuel Oluwatimilehin</b><span>President</span><a class="wa" href="https://wa.me/2349063180604" target="_blank" rel="noopener" aria-label="Chat with Ogundeji Samuel Oluwatimilehin on WhatsApp">WhatsApp: 0906 318 0604</a></div>
+    <div class="exec"><img src="images/exec-obembe.jpg" alt="Obembe Oluwaferanmi Adefisayo" width="88" height="88" loading="lazy"><b>Obembe Oluwaferanmi Adefisayo</b><span>Vice President</span><a class="wa" href="https://wa.me/2349168771224" target="_blank" rel="noopener" aria-label="Chat with Obembe Oluwaferanmi Adefisayo on WhatsApp">WhatsApp: 0916 877 1224</a></div>
+    <div class="exec"><img src="images/exec-frank.jpg" alt="Frank Isaac" width="88" height="88" loading="lazy"><b>Frank Isaac</b><span>General Secretary</span><a class="wa" href="https://wa.me/2348053565608" target="_blank" rel="noopener" aria-label="Chat with Frank Isaac on WhatsApp">WhatsApp: 0805 356 5608</a></div>
+    <div class="exec"><img src="images/exec-yusuff.jpg" alt="Yusuff Abimbola Morufat" width="88" height="88" loading="lazy"><b>Yusuff Abimbola Morufat</b><span>Assistant General Secretary</span><a class="wa" href="https://wa.me/2348024246073" target="_blank" rel="noopener" aria-label="Chat with Yusuff Abimbola Morufat on WhatsApp">WhatsApp: 0802 424 6073</a></div>
+    <div class="exec"><img src="images/exec-amusan.jpg" alt="Amusan Hassan Omokorede" width="88" height="88" loading="lazy"><b>Amusan Hassan Omokorede</b><span>Public Relations Officer</span><a class="wa" href="https://wa.me/2349076777283" target="_blank" rel="noopener" aria-label="Chat with Amusan Hassan Omokorede on WhatsApp">WhatsApp: 0907 677 7283</a></div>
+    <div class="exec"><img src="images/exec-sadiku.jpg" alt="Sadiku Toluwalope Adewunmi" width="88" height="88" loading="lazy"><b>Sadiku Toluwalope Adewunmi</b><span>Financial Secretary</span><a class="wa" href="https://wa.me/2347069932434" target="_blank" rel="noopener" aria-label="Chat with Sadiku Toluwalope Adewunmi on WhatsApp">WhatsApp: 0706 993 2434</a></div>
+    <div class="exec"><img src="images/exec-fasasi.jpg" alt="Fasasi Oluwanifemi Elizabeth" width="88" height="88" loading="lazy"><b>Fasasi Oluwanifemi Elizabeth</b><span>Treasurer</span><a class="wa" href="https://wa.me/2349137100960" target="_blank" rel="noopener" aria-label="Chat with Fasasi Oluwanifemi Elizabeth on WhatsApp">WhatsApp: 0913 710 0960</a></div>
+    <div class="exec"><img src="images/exec-oladipupo.jpg" alt="Oladipupo Deborah Oluwabunmi" width="88" height="88" loading="lazy"><b>Oladipupo Deborah Oluwabunmi</b><span>Welfare Director</span><a class="wa" href="https://wa.me/2348120738996" target="_blank" rel="noopener" aria-label="Chat with Oladipupo Deborah Oluwabunmi on WhatsApp">WhatsApp: 0812 073 8996</a></div>
+    <div class="exec"><img src="images/exec-abdulamid.jpg" alt="Abdulamid Sofiat Oluwafunmilayo" width="88" height="88" loading="lazy"><b>Abdulamid Sofiat Oluwafunmilayo</b><span>Director of Socials</span><a class="wa" href="https://wa.me/2347048294306" target="_blank" rel="noopener" aria-label="Chat with Abdulamid Sofiat Oluwafunmilayo on WhatsApp">WhatsApp: 0704 829 4306</a></div>
+    <div class="exec"><img src="images/exec-abdulwahab.jpg" alt="Abdulwahab Afeez Ademuyiwa" width="88" height="88" loading="lazy"><b>Abdulwahab Afeez Ademuyiwa</b><span>Director of Sports</span><a class="wa" href="https://wa.me/2349169208876" target="_blank" rel="noopener" aria-label="Chat with Abdulwahab Afeez Ademuyiwa on WhatsApp">WhatsApp: 0916 920 8876</a></div>
+    <div class="exec"><img src="images/exec-akinduntire.jpg" alt="Akinduntire Olamide Emmanuel" width="88" height="88" loading="lazy"><b>Akinduntire Olamide Emmanuel</b><span>Public Liaison Officer</span><a class="wa" href="https://wa.me/2349154444175" target="_blank" rel="noopener" aria-label="Chat with Akinduntire Olamide Emmanuel on WhatsApp">WhatsApp: 0915 444 4175</a></div>
+    <div class="exec"><img src="images/exec-omisade.jpg" alt="Omisade Oluwaseyifunmi Christianah" width="88" height="88" loading="lazy"><b>Omisade Oluwaseyifunmi Christianah</b><span>Librarian</span><a class="wa" href="https://wa.me/2348066957292" target="_blank" rel="noopener" aria-label="Chat with Omisade Oluwaseyifunmi Christianah on WhatsApp">WhatsApp: 0806 695 7292</a></div>
+  </div>
+  </section>
+
+  <section class="home-about" aria-labelledby="homeAboutTitle">
+    <div><span class="home-eyebrow">WHO WE ARE</span><h2 id="homeAboutTitle">Building ideas. Creating opportunities.</h2><p>NAES-OAU brings entrepreneurship students together to learn, connect, develop ideas and create meaningful opportunities at Obafemi Awolowo University.</p></div>
+    <a class="home-btn home-btn-secondary" href="about.html">Discover NAES-OAU <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="home-coming-soon" id="event-tickets"><div><span class="home-eyebrow">COMING SOON</span><h2>Event Tickets</h2><p>We are preparing a simpler way to book seats for seminars, pitch nights and socials.</p></div><span class="home-coming-tag">Coming soon</span></section>
+</main>
+<footer class="home-footer">
+  <div class="home-footer-inner"><div><b>NAES-OAU</b><p>Entrepreneurship Students · Obafemi Awolowo University, Ile-Ife</p></div>
+    <nav aria-label="Footer navigation"><a href="about.html">About</a><a href="register.html">Register</a><a href="pay.html">Pay Dues</a><a href="speak.html">Speak Up</a><a href="privacy.html">Privacy Notice</a></nav>
+    <small>© NAES-OAU. All rights reserved.</small>
+  </div>
+</footer>
+<script src="student.js"></script>
+<script src="menu.js"></script>
+<script src="hero-slides.js"></script>
+</body></html>
