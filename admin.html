@@ -43,6 +43,57 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
 @media(max-width:950px){.home-footer-inner{grid-template-columns:1fr}.home-footer-inner>small{grid-column:auto}}
 @media(max-width:650px){.home-footer{padding:26px 18px!important}.home-footer-inner nav{gap:12px 16px}}
 </style>
+
+<style id="naes-exco-login-refresh">
+#admin{max-width:1120px;margin-inline:auto}
+.exco-page-heading{margin:26px 0 0;font-size:18px;color:var(--muted)}
+.exco-auth-shell{
+  --exco-purple:#28166f;--exco-gold:#e4b94f;
+  max-width:1020px;margin:30px auto 64px;display:grid;
+  grid-template-columns:1fr .92fr;background:#fff;color:#21194a;
+  border:1px solid #e8e4f1;border-radius:26px;overflow:hidden;
+  box-shadow:0 24px 70px rgba(35,20,95,.13)
+}
+.exco-auth-side{
+  padding:clamp(28px,5vw,56px);
+  background:radial-gradient(circle at 90% 10%,rgba(228,185,79,.25),transparent 32%),
+  linear-gradient(145deg,#28166f,#17103e);color:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;min-height:530px
+}
+.exco-auth-brand{display:flex;align-items:center;gap:13px;color:#fff;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.03em}
+.exco-auth-brand img{width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff;padding:3px}
+.exco-auth-brand small{display:block;font-size:11px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:0}
+.exco-auth-copy{margin:55px 0 35px}
+.exco-auth-tag{display:inline-block;padding:7px 12px;border:1px solid rgba(228,185,79,.5);border-radius:30px;color:#f1ce76;font-size:11px;font-weight:800;letter-spacing:.12em}
+.exco-auth-copy h1{margin:22px 0 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(34px,4vw,48px);line-height:1.12;letter-spacing:-.045em;color:#fff}
+.exco-auth-copy p{max-width:350px;color:rgba(255,255,255,.76);font-size:15px;line-height:1.8}
+.exco-auth-note{padding-top:18px;border-top:1px solid rgba(255,255,255,.17);color:rgba(255,255,255,.65);font-size:12px}
+.exco-auth-main{padding:clamp(28px,5vw,52px);display:flex;flex-direction:column;justify-content:center}
+.exco-auth-eyebrow{color:#8a6b20;font-size:11px;font-weight:800;letter-spacing:.14em}
+.exco-auth-heading h2{margin:9px 0 7px;font-family:'Plus Jakarta Sans',sans-serif;font-size:30px;letter-spacing:-.045em;color:#21194a}
+.exco-auth-heading p{color:#77718d;font-size:14px;margin:0 0 28px}
+.exco-auth-main form{display:grid;gap:18px;padding:0;border:0;background:transparent;box-shadow:none}
+.exco-auth-main label{color:#393252;font-size:13px;font-weight:700;gap:8px}
+.exco-auth-main input{min-height:52px;padding:13px 15px;border:1px solid #e2deed;border-radius:12px;background:#faf9fd;color:#21194a;font-size:15px}
+.exco-auth-main input:focus{outline:none;border-color:#7258c9;box-shadow:0 0 0 4px rgba(114,88,201,.12)}
+.exco-auth-main .exco-signin{min-height:54px;width:100%;margin-top:5px;border:0;border-radius:12px;background:#28166f;color:#fff;font-size:15px;font-weight:800;box-shadow:0 10px 24px rgba(40,22,111,.16);transition:transform .2s,box-shadow .2s}
+.exco-auth-main .exco-signin:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(40,22,111,.22)}
+.exco-signin span{margin-left:8px}
+.exco-auth-security{margin-top:24px;color:#77718d;font-size:12px;line-height:1.8;text-align:center}
+.exco-auth-security span{color:#32815c;font-weight:900}
+#admin #mfaForm,#admin #mfaSetup,#admin #mfaOn,#admin #mfaPanel{display:none!important}
+#execRows tr>*:nth-child(4),#execRows tr>*:nth-child(5){display:none}
+@media(max-width:720px){
+  .exco-auth-shell{grid-template-columns:1fr;margin:18px auto 42px;border-radius:20px}
+  .exco-auth-side{min-height:auto;padding:25px}
+  .exco-auth-copy{margin:30px 0 12px}
+  .exco-auth-copy h1{font-size:34px}
+  .exco-auth-note{display:none}
+  .exco-auth-main{padding:30px 25px}
+}
+@media(prefers-reduced-motion:reduce){.exco-auth-main .exco-signin{transition:none}}
+</style>
+
 </head>
 <body class="wide">
 <header>
@@ -70,19 +121,50 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
 </nav>
 <main class="wrap">
   <section id="admin">
-    <h2>Executives <span id="count"></span></h2>
-    <form id="login" novalidate>
-      <label>Email<input id="aEmail" type="email" autocomplete="username"></label>
-      <label>Password<input id="aPass" type="password" autocomplete="current-password"></label>
-      <button class="btn" type="submit">Sign In</button>
-      <div class="msg" id="amsg" role="status"></div>
-    </form>
-    <form id="mfaForm" style="display:none" novalidate>
-      <p class="hint">Enter the 6-digit code from your authenticator app.</p>
-      <label>Code<input id="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-      <button class="btn" type="submit">Verify</button>
-      <div class="msg" id="mmsg" role="status"></div>
-    </form>
+    <h2 class="exco-page-heading">Executives <span id="count"></span></h2>
+
+    <section class="exco-auth-shell" aria-label="Executive sign in">
+      <div class="exco-auth-side">
+        <a class="exco-auth-brand" href="index.html">
+          <img src="logo.png" alt="NAES-OAU logo">
+          <span>NAES-OAU<small>Entrepreneurship Students · Ile-Ife</small></span>
+        </a>
+        <div class="exco-auth-copy">
+          <span class="exco-auth-tag">OFFICIAL EXCO PORTAL</span>
+          <h1>Leadership.<br>Service.<br>Excellence.</h1>
+          <p>Welcome to the NAES-OAU Executive Portal. Sign in to manage association activities, support students and carry out your responsibilities.</p>
+        </div>
+        <div class="exco-auth-note">National Association of Entrepreneurship Students · Obafemi Awolowo University</div>
+      </div>
+
+      <div class="exco-auth-main">
+        <div class="exco-auth-heading">
+          <span class="exco-auth-eyebrow">EXECUTIVE ACCESS</span>
+          <h2>Welcome back</h2>
+          <p>Sign in with your authorised executive account.</p>
+        </div>
+
+        <form id="login" novalidate>
+          <label>Email Address
+            <input id="aEmail" type="email" autocomplete="username" placeholder="Enter your executive email" required>
+          </label>
+          <label>Password
+            <input id="aPass" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          </label>
+          <button class="btn exco-signin" type="submit">Sign in to dashboard <span aria-hidden="true">→</span></button>
+          <div class="msg" id="amsg" role="status"></div>
+        </form>
+
+        <form id="mfaForm" style="display:none" novalidate>
+          <p class="hint">Authenticator verification is not used on this login.</p>
+          <label>Code<input id="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+          <button class="btn" type="submit">Verify</button>
+          <div class="msg" id="mmsg" role="status"></div>
+        </form>
+
+        <div class="exco-auth-security"><span aria-hidden="true">●</span> Protected executive access<br>Authorised NAES-OAU executives only.</div>
+      </div>
+    </section>
     <div id="data" style="display:none">
       <div class="bar" style="align-items:center">
         <span id="who" style="flex:2 1 260px;font-weight:600"></span>

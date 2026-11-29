@@ -1,129 +1,7 @@
 /* Executives page */
 fillDob($("eMonth"),$("eDay"));
 const ROLES={generals:"The General",pro:"PRO/PLO",special:"Special",treasurer:"Financial Secretary/Treasurer",welfare:"Welfare"};
-async function loadAdmin(){
-  // Clear permissions before verifying the executive account.
-  access={role:"",perms:[]};
-
-  const acc=await sb.rpc("my_access");
-  const row=first(acc.data);
-
-  // Fail closed if the database cannot verify this account.
-  if(
-    acc.error ||
-    !row ||
-    typeof row.role!=="string" ||
-    !Array.isArray(row.perms)
-  ){
-    say(
-      "amsg",
-      "Your executive role could not be verified. Please try again or contact the administrator.",
-      "err"
-    );
-
-    showEl("login",true);
-    showEl("mfaForm",false);
-    showEl("data",false);
-
-    try{
-      await sb.auth.signOut();
-    }catch(e){}
-
-    return;
-  }
-
-  // Use only the permissions returned by Supabase.
-  access={
-    role:row.role,
-    perms:row.perms
-  };
-
-  try{
-    const u=await sb.auth.getUser();
-    meId=u.data&&u.data.user?u.data.user.id:"";
-    meEmail=u.data&&u.data.user?u.data.user.email:"";
-  }catch(e){}
-
-  $("who").textContent=
-    (meEmail||"Signed in")+" · "+
-    (ROLES[access.role]||access.role);
-
-  showEl("login",false);
-  showEl("mfaForm",false);
-  showEl("data",true);
-
-  showEl("secSettings",can("settings"));
-  showEl("secStudents",can("students_read"));
-  showEl("secFeedback",can("feedback_read"));
-  showEl("secExec",can("admins"));
-  showEl("csvPay",can("payments_read"));
-
-  const s=await sb
-    .from("app_settings")
-    .select("value")
-    .eq("key","session")
-    .maybeSingle();
-
-  if(s.data)session=s.data.value;
-  $("sessInput").value=session;
-
-  regs=[];
-  allPays=[];
-  pays={};
-
-  if(can("students_read")){
-    const a=await fetchAll("registrations");
-
-    if(a.error){
-      say("dmsg","Could not load registrations.","err");
-      return;
-    }
-
-    regs=a.data;
-  }
-
-  if(can("payments_read")){
-    const b=await fetchAll("payments");
-
-    if(b.error){
-      say("dmsg","Could not load payments.","err");
-      return;
-    }
-
-    allPays=b.data||[];
-  }
-
-  allPays.forEach(p=>{
-    if(p.session===session&&!pays[p.reg_no]){
-      pays[p.reg_no]=p;
-    }
-  });
-
-  await signUrls();
-
-  renderRegs();
-  renderSummary();
-
-  if(can("feedback_read")){
-    const fb=await fetchAll("feedback");
-    renderFeedback(fb.data||[]);
-  }
-
-  if(can("admins")){
-    loadExecs();
-    loadLog();
-  }
-
-  refreshMfaUi();
-
-  if(!access.perms.length){
-    say(
-      "dmsg",
-      "You are signed in but have no access yet. Ask a Super Admin to check your role.",
-      "err"
-    );
-  }
-}let access={role:"",perms:[]},meId="",meEmail="",mfaFactor=null;
+let access={role:"",perms:[]},meId="",meEmail="",mfaFactor=null;
 const can=p=>access.perms.includes(p);
 const showEl=(id,on)=>{$(id).style.display=on?"":"none"};
 const td=(tr,t)=>{const c=document.createElement("td");c.textContent=t||"";tr.appendChild(c);return c};
@@ -177,16 +55,16 @@ function findDups(){
   return dup;
 }
 async function loadAdmin(){
+  access={role:"",perms:[]};
   const acc=await sb.rpc("my_access");
   const row=first(acc.data);
-  const legacy=acc.error&&/my_access|PGRST202/.test(String(acc.error.message||"")+String(acc.error.code||""));
-  if(legacy)access={role:"generals",perms:ALL_PERMS.slice()};
-  else if(acc.error||!row){
-    say("amsg","This account is not an executive, or its access has been switched off.","err");
+  if(acc.error||!row||typeof row.role!=="string"||!Array.isArray(row.perms)){
+    say("amsg","Your executive role could not be verified. Please try again or contact the administrator.","err");
     showEl("login",true);showEl("mfaForm",false);showEl("data",false);
     try{await sb.auth.signOut()}catch(e){}
     return;
-  }else access={role:row.role,perms:row.perms||[]};
+  }
+  access={role:row.role,perms:row.perms};
   try{const u=await sb.auth.getUser();meId=u.data&&u.data.user?u.data.user.id:"";meEmail=u.data&&u.data.user?u.data.user.email:""}catch(e){}
   $("who").textContent=(meEmail||"Signed in")+" · "+(ROLES[access.role]||access.role);
   showEl("login",false);showEl("mfaForm",false);showEl("data",true);
@@ -415,10 +293,6 @@ $("csvPay").addEventListener("click",()=>{
 });
 /* ---------- 2-step verification ---------- */
 async function afterAuth(){
-  try{
-    const {data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if(data&&data.nextLevel==="aal2"&&data.currentLevel!=="aal2"){showEl("login",false);showEl("data",false);showEl("mfaForm",true);return}
-  }catch(e){}
   loadAdmin();
 }
 $("mfaForm").addEventListener("submit",async e=>{
