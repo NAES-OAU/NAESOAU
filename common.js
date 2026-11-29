@@ -31,14 +31,40 @@ const okDob=(m,d)=>m>=1&&m<=12&&d>=1&&d<=DIM[m-1];
 const LOCK="Too many wrong attempts for this matric number. Please wait 15 minutes and try again.";
 function fillDob(m,d){m.add(new Option("Month",""));MON.forEach((n,i)=>m.add(new Option(n,i+1)));d.add(new Option("Day",""));for(let i=1;i<=31;i++)d.add(new Option(i,i))}
 const blobToUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
-function shrink(file,max,q){
-  return new Promise((res,rej)=>{
-    const img=new Image(),u=URL.createObjectURL(file);
-    img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
-      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej()},"image/jpeg",q)};
-    img.onerror=()=>{URL.revokeObjectURL(u);rej()};
-    img.src=u;
+/* Convert supported images to JPEG and keep the result below the bucket limit. */
+const IMAGE_TYPES=["image/jpeg","image/png","image/webp"];
+function isSupportedImage(file){
+  return !!file && IMAGE_TYPES.includes(file.type);
+}
+function shrink(file,max,q,maxBytes=Infinity){
+  return new Promise((resolve,reject)=>{
+    if(!file || !isSupportedImage(file)){
+      reject(new Error("Please choose a JPG, PNG or WebP image."));return;
+    }
+    const url=URL.createObjectURL(file),img=new Image();
+    const cleanup=()=>URL.revokeObjectURL(url);
+    img.onerror=()=>{cleanup();reject(new Error("That file is not a readable image."));};
+    img.onload=async()=>{
+      try{
+        let scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+        let result=null;
+        for(let pass=0;pass<7;pass++){
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+          canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+          const ctx=canvas.getContext("2d");
+          if(!ctx)throw new Error("Your browser could not process this image.");
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          const qualities=[q,Math.min(q,.78),.68,.58,.48];
+          for(const quality of [...new Set(qualities)]){
+            result=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("Image compression failed.")),"image/jpeg",quality));
+            if(result.size<=maxBytes){cleanup();resolve(result);return;}
+          }
+          scale*=.82;
+        }
+        throw new Error("This image could not be reduced enough. Please choose a smaller image.");
+      }catch(err){cleanup();reject(err);}
+    };
+    img.src=url;
   });
 }
