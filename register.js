@@ -98,7 +98,7 @@ async function updateCroppedPhoto(){
     drawCrop();
     const blob=await cropToBlob();
     if(run!==photoEditRun)return;
-    photoBlob=await shrink(blob,480,.88);
+    photoBlob=await shrink(blob,480,.88, 1024*1024-1024);
     photoThumb=await blobToUrl(await shrink(blob,240,.8));
     if(previewPhotoUrl)URL.revokeObjectURL(previewPhotoUrl);
     previewPhotoUrl=URL.createObjectURL(photoBlob);
