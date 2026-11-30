@@ -1,0 +1,58 @@
+/* NAES-OAU shared theme: matches the Welcome page */
+:root{
+ --bg:#fbfaff;--surface:#ffffff;--ink:#20184b;--muted:#6e6a83;
+ --accent:#2a1a77;--accent-ink:#ffffff;--gold:#e2b84f;--goldtext:#76520b;
+ --line:#e9e5f1;--glow:rgba(42,26,119,.16);color-scheme:light;
+}
+html,body{background:var(--bg)!important;color:var(--ink)!important}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important}
+header{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important}
+header .brand,header .brand b,header nav a{color:var(--ink)!important}
+header .brand small{color:var(--muted)!important}
+.menu-btn{background:#fff!important;border-color:var(--line)!important}
+.menu-btn span{background:var(--accent)!important}
+.drawer{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important}
+.drawer a{color:var(--ink)!important}
+.drawer a:hover,.drawer a[aria-current=page],.drawer>a:hover,.drawer>a[aria-current=page]{background:#f0ecff!important;color:var(--accent)!important}
+.drawer-close{background:#f0ecff!important;color:var(--accent)!important}
+footer{color:var(--muted)!important;border-color:var(--line)!important}
+footer a,a:not(.hero-link):not(.join-pay){ }
+.page-title,.section-heading h2,.register-intro h2,.pay-panel h2,.pay-side h2,.receipt-panel h2,.receipt-preview-panel h2{color:var(--ink)!important}
+.page-title,.section-heading h2{letter-spacing:-.035em}
+p,.sub,.lead,.panel-intro,.pay-sub,.receipt-sub,.field-note,.message-meta{color:var(--muted)}
+.register-card,.register-aside,.pay-panel,.pay-side,.receipt-panel,.receipt-preview-panel,.panel,.side-card,.contact-card,.person-card,.timeline li,.purpose-card,.welcome-card{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+.register-card label,.form-section legend,.register-card label.check{color:var(--ink)!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:#fff!important;color:var(--ink)!important;border-color:#dcd5eb!important}
+input::placeholder,textarea::placeholder{color:#8b879e!important}
+.btn,.register-submit,.pay-panel .btn,.receipt-panel .btn,.btn#sBtn{background:var(--accent)!important;color:#fff!important}
+.btn.alt,.hero-btn.primary{background:var(--gold)!important;color:#24165f!important;border-color:var(--gold)!important}
+.register-note,.photo-upload,.acct,.pay-note,.receipt-tip,.receipt-placeholder,.side-icon,.step,.step-no,.register-step i,.form-section legend span{background:#f2effb!important;color:#49359b!important;border-color:#e4def5!important}
+.section-kicker,.section-heading .eyebrow,.current-tag{color:#7258bd!important}
+.role,.contact-card a,.contact a,.timeline li b,.person-card b{color:var(--accent)!important}
+.about-hero,.register-hero,.pay-hero,.receipt-hero,.speak-hero,.join-banner{background:linear-gradient(125deg,#21145f 0%,#39258e 58%,#6248b5 100%)!important;color:#fff!important}
+.hero-btn.primary,.welcome-actions .primary-action{background:var(--gold)!important;color:#24165f!important}
+.hero-btn.light{background:#fff!important;color:var(--accent)!important}
+.hero-mark{background:linear-gradient(145deg,#fff,#e6ddff)!important;color:var(--accent)!important}
+.person-card.current{background:linear-gradient(120deg,#fffdf5,#fff)!important;border-color:#d9c77e!important}
+.contact-icon,.timeline li:before{background:#f0ecff!important;color:#5d48ad!important}
+#pf .hint,#rf .hint{background:#f2effb!important;color:#51477a!important;border-color:var(--line)!important}
+#rprev,.receipt-placeholder{background:#faf9ff!important}
+.drawer-foot,.drawer .drawer-foot{color:var(--muted)!important}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#10111b;--surface:#1c1d2b;--ink:#f1eff8;--muted:#c1bed0;--accent:#a78bfa;--accent-ink:#171326;--gold:#e2bd62;--goldtext:#f0cf7c;--line:#38394b;--glow:rgba(0,0,0,.3);color-scheme:dark}
+ html,body{background:#10111b!important;color:#f1eff8!important}
+ header,.drawer,.menu-btn{background:#171824!important;border-color:#343547!important;color:#f3efff!important}
+ header .brand,header .brand b,header nav a,.drawer a{color:#f3efff!important}
+ header .brand small,.drawer-foot,footer{color:#bcb8cc!important}
+ .menu-btn span{background:#f3efff!important}
+ .drawer a:hover,.drawer a[aria-current=page],.drawer>a:hover,.drawer>a[aria-current=page]{background:#29243c!important;color:#eadcff!important}
+ .register-card,.register-aside,.pay-panel,.pay-side,.receipt-panel,.receipt-preview-panel,.panel,.side-card,.contact-card,.person-card,.timeline li,.purpose-card,.welcome-card{background:#1c1d2b!important;border-color:#38394b!important;color:#f1eff8!important}
+ .page-title,.section-heading h2,.register-intro h2,.pay-panel h2,.pay-side h2,.receipt-panel h2,.receipt-preview-panel h2,.register-card label,.form-section legend,.person-card b,.timeline li b{color:#f1eff8!important}
+ p,.sub,.lead,.panel-intro,.pay-sub,.receipt-sub,.field-note,.message-meta,.register-card small,.register-step span{color:#c1bed0!important}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{background:#252638!important;color:#f1eff8!important;border-color:#45465a!important}
+ input::placeholder,textarea::placeholder{color:#aaa6ba!important}
+ .about-hero,.register-hero,.pay-hero,.receipt-hero,.speak-hero,.join-banner{background:linear-gradient(125deg,#171522 0%,#211a31 100%)!important}
+ .register-note,.photo-upload,.acct,.pay-note,.receipt-tip,.receipt-placeholder,.side-icon,.step,.step-no,.register-step i,.form-section legend span,#pf .hint,#rf .hint{background:#29283a!important;color:#e0d8f7!important;border-color:#45445a!important}
+ .person-card.current{background:#292536!important;border-color:#78643a!important}
+ .contact-card a,.contact a,.role{color:#f0cf7c!important}
+}
