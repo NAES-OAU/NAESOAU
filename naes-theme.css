@@ -1,44 +1,303 @@
-
-/* NAES-OAU shared mobile-first colour system */
+/* NAES-OAU unified colour system — mobile-first, shared by all public pages */
 :root{
- --naes-purple:#35105E; --naes-purple-deep:#24103F; --naes-purple-mid:#4A2874;
- --naes-gold:#F2C75C; --naes-gold-text:#76520B;
- --naes-lavender:#F3EEFA; --naes-lilac:#E5DDF0;
- --naes-white:#FFFFFF; --naes-ink:#241A30; --naes-muted:#62596D;
- --naes-line:#E5DDF0; --naes-bg:#F3EEFA;
- --primary:var(--naes-purple); --primary-color:var(--naes-purple);
- --purple:var(--naes-purple); --gold:var(--naes-gold);
- --bg:var(--naes-bg); --text:var(--naes-ink);
+  --naes-purple:#35105E;
+  --naes-purple-deep:#24103F;
+  --naes-purple-mid:#4A2874;
+  --naes-gold:#F2C75C;
+  --naes-gold-text:#76520B;
+  --naes-lavender:#F3EEFA;
+  --naes-lilac:#E5DDF0;
+  --naes-white:#FFFFFF;
+  --naes-ink:#241A30;
+  --naes-muted:#62596D;
+  --naes-line:#E5DDF0;
+  --naes-bg:#F3EEFA;
+
+  /* Compatibility with variables already used by the individual pages */
+  --primary:var(--naes-purple);
+  --primary-color:var(--naes-purple);
+  --purple:var(--naes-purple);
+  --gold:var(--naes-gold);
+  --goldtext:var(--naes-gold-text);
+  --bg:var(--naes-bg);
+  --surface:var(--naes-white);
+  --text:var(--naes-ink);
+  --ink:var(--naes-ink);
+  --muted:var(--naes-muted);
+  --line:var(--naes-line);
+  --accent:var(--naes-purple);
+  --accent-ink:#FFFFFF;
+  --glow:rgba(53,16,94,.12);
+
+  --pay-ink:var(--naes-ink);
+  --pay-muted:var(--naes-muted);
+  --pay-purple:var(--naes-purple);
+  --pay-line:var(--naes-line);
+  --pay-bg:var(--naes-bg);
 }
+
+/* Shared page foundation */
 html{background:var(--naes-bg)}
-body{background:var(--naes-bg)!important;color:var(--naes-ink)!important}
-h1,h2,h3,h4,h5,h6,.section-title,.page-title{color:var(--naes-purple)!important}
-p,li,label,small,.muted,.subtitle,.description{color:var(--naes-ink)}
-header, .site-header, nav{background:var(--naes-purple)!important;color:#fff!important}
-header a, .site-header a, nav a{color:#fff!important}
-a{ text-underline-offset:3px }
-a:not(header a):not(nav a){color:var(--naes-gold-text)}
-button,.btn,.button,input[type=submit],input[type=button]{
- background:var(--naes-purple)!important;color:#fff!important;border-color:var(--naes-purple)!important;
+body:not(.home){
+  background:var(--naes-bg)!important;
+  color:var(--naes-ink)!important;
 }
-button:hover,.btn:hover,.button:hover,input[type=submit]:hover{background:var(--naes-purple-deep)!important}
-.card,.panel,.form-card,.content-card,.info-card,.action-card,.stat-card,.event-card,
-section .card,.container-card{
- background:var(--naes-white)!important;border-color:var(--naes-line)!important;color:var(--naes-ink)!important;
+body:not(.home) h1,
+body:not(.home) h2,
+body:not(.home) h3,
+body:not(.home) h4,
+body:not(.home) .section-heading,
+body:not(.home) .section-kicker{
+  color:var(--naes-purple);
 }
-input,select,textarea{
- background:#fff!important;color:var(--naes-ink)!important;border-color:#CFC2DF!important;
+body:not(.home) p,
+body:not(.home) li{color:inherit}
+body:not(.home) .muted,
+body:not(.home) small,
+body:not(.home) .pay-sub,
+body:not(.home) .receipt-sub,
+body:not(.home) .field-note{
+  color:var(--naes-muted);
 }
-input::placeholder,textarea::placeholder{color:#746A80!important;opacity:1}
-.badge,.tag,.eyebrow,.label-accent{color:var(--naes-gold-text)}
-hr{border-color:var(--naes-line)!important}
-footer{background:var(--naes-purple-deep)!important;color:#fff!important}
-footer a{color:var(--naes-gold)!important}
+
+/* Consistent header and navigation */
+body header{
+  background:#fff!important;
+  border-bottom:1px solid var(--naes-line)!important;
+}
+body header .brand,
+body header .brand b{
+  color:var(--naes-purple)!important;
+}
+body header .brand small{color:var(--naes-muted)!important}
+body header .menu-btn{
+  background:#fff!important;
+  border:1px solid var(--naes-line)!important;
+}
+body header .menu-btn span{background:var(--naes-purple)!important}
+body .drawer{
+  background:#fff!important;
+  color:var(--naes-ink)!important;
+  border-color:var(--naes-line)!important;
+}
+body .drawer a{color:var(--naes-ink)!important}
+body .drawer a[aria-current="page"]{
+  color:var(--naes-purple)!important;
+  background:var(--naes-lavender)!important;
+}
+body .drawer .drawer-top,
+body .drawer .drawer-foot{
+  border-color:var(--naes-line)!important;
+}
+
+/* Shared hero treatment: purple remains the anchor; gold is used only as an accent */
+.welcome-hero,
+.register-hero,
+.pay-hero,
+.receipt-hero,
+.speak-hero,
+.about-hero{
+  background:linear-gradient(118deg,var(--naes-purple-deep),var(--naes-purple) 68%,var(--naes-purple-mid))!important;
+  color:#fff!important;
+}
+.welcome-hero h1,.welcome-hero h2,.welcome-hero p,
+.register-hero h1,.register-hero h2,.register-hero p,
+.pay-hero h1,.pay-hero h2,.pay-hero p,
+.receipt-hero h1,.receipt-hero h2,.receipt-hero p,
+.speak-hero h1,.speak-hero h2,.speak-hero p,
+.about-hero h1,.about-hero h2,.about-hero p{
+  color:#fff!important;
+}
+.welcome-eyebrow,.welcome-hero .section-kicker,
+.register-kicker,.pay-hero .eyebrow,.receipt-hero .eyebrow,
+.speak-hero .hero-kicker,.about-hero .eyebrow{
+  color:var(--naes-gold)!important;
+}
+
+/* White cards and soft lavender information panels */
+.welcome-card,.purpose-card,.register-card,.register-aside,
+.pay-panel,.pay-side,.receipt-panel,.receipt-preview-panel,
+.panel,.side-card,.contact-card,.person-card,
+.content-section,.join-banner{
+  background:#fff!important;
+  border-color:var(--naes-line)!important;
+  color:var(--naes-ink)!important;
+  box-shadow:0 8px 26px rgba(36,16,63,.055);
+}
+.register-note,.pay-note,.receipt-tip,.privacy-note,.field-note,
+.welcome-bottom,.register-step i,.step-no{
+  background:var(--naes-lavender)!important;
+  color:var(--naes-purple)!important;
+  border-color:var(--naes-line)!important;
+}
+.register-step span,.step span,.side-item span,
+.contact-card p,.person-card p{
+  color:var(--naes-muted)!important;
+}
+
+/* Form controls: high-contrast labels, borders and focus rings */
+body input:not([type=checkbox]):not([type=radio]):not([type=range]),
+body select,body textarea{
+  background:#fff!important;
+  color:var(--naes-ink)!important;
+  border-color:#CFC2DF!important;
+}
+body input::placeholder,body textarea::placeholder{
+  color:#746A80!important;opacity:1;
+}
+body input:focus,body select:focus,body textarea:focus{
+  outline:3px solid rgba(53,16,94,.14)!important;
+  border-color:var(--naes-purple)!important;
+}
+body label{color:var(--naes-ink)}
+body input[type=checkbox]{accent-color:var(--naes-purple)}
+body a:not(header a):not(.home-footer a){text-underline-offset:3px}
+
+/* Buttons and links */
+body .btn,
+body button.btn,
+body input[type=submit],
+body .primary-action,
+body .hero-btn.primary,
+body .register-submit{
+  background:var(--naes-purple)!important;
+  border-color:var(--naes-purple)!important;
+  color:#fff!important;
+}
+body .btn:hover,
+body button.btn:hover,
+body input[type=submit]:hover,
+body .primary-action:hover,
+body .hero-btn.primary:hover,
+body .register-submit:hover{
+  background:var(--naes-purple-deep)!important;
+  border-color:var(--naes-purple-deep)!important;
+}
+body .btn.alt,
+body .secondary-action{
+  background:var(--naes-lavender)!important;
+  border-color:var(--naes-line)!important;
+  color:var(--naes-purple)!important;
+}
+body .btn.alt:hover,body .secondary-action:hover{
+  background:var(--naes-lilac)!important;
+}
+body .hero-btn.light{background:#fff!important;color:var(--naes-purple)!important}
+body .hero-link{color:var(--naes-purple)!important}
+
+/* Gold must sit on purple or pale neutral surfaces, never gold-on-white text */
+body .home-footer,
+body footer.home-footer{
+  background:var(--naes-purple-deep)!important;
+  color:#fff!important;
+}
+.home-footer-inner p,
+.home-footer-inner>small{color:rgba(255,255,255,.78)!important}
+.home-footer-inner nav a{color:#fff!important}
+.home-footer-inner nav a:hover{color:var(--naes-gold)!important}
+.home-footer-inner>div>b{color:#fff!important}
+.home-footer-inner>small{border-color:rgba(255,255,255,.2)!important}
+
+/* Home page: retain its composition, align its colours with the other pages */
+body.home{
+  --gold:var(--naes-gold);
+  --goldtext:var(--naes-gold-text);
+  --accent:var(--naes-purple);
+  --accent-ink:#fff;
+  background:#fff!important;
+  color:var(--naes-ink);
+}
+body.home header{background:#fff!important;border-bottom-color:var(--naes-line)!important}
+body.home header .brand,body.home header nav.top a{color:var(--naes-purple)!important}
+body.home header .brand small{color:var(--naes-muted)!important}
+body.home header .menu-btn span{background:var(--naes-purple)!important}
+body.home .hero{
+  background:
+    radial-gradient(circle at 76% 15%,rgba(74,40,116,.10) 0 11%,transparent 11.2%),
+    radial-gradient(circle at 9% 95%,rgba(242,199,92,.16) 0 15%,transparent 15.2%),
+    linear-gradient(112deg,#fbf9ff 0%,var(--naes-lavender) 100%)!important;
+}
+body.home .hero-text .pill{
+  background:#EDE4F6!important;color:var(--naes-purple)!important;
+}
+body.home .hero-text h1{color:var(--naes-purple)!important}
+body.home .hero-text h1 .hero-orange{color:var(--naes-gold-text)!important}
+body.home .hero-text .lead{color:var(--naes-muted)!important}
+body.home .hero-tagline{color:var(--naes-purple-mid)!important}
+body.home .hero-tagline span{background:var(--naes-gold)!important}
+body.home header nav.top a[aria-current="page"]::after{background:var(--naes-gold)!important}
+body.home .home-btn-primary,
+body.home .home-btn-primary:hover{background:var(--naes-purple)!important;color:#fff!important}
+body.home .home-btn-secondary{background:#fff!important;color:var(--naes-purple)!important;border-color:var(--naes-line)!important}
+body.home .home-text-link{color:var(--naes-purple)!important}
+body.home .home-eyebrow{color:var(--naes-gold-text)!important}
+body.home .home-section-heading h2,
+body.home .home-announcements h2,
+body.home .home-about h2,
+body.home .home-coming-soon h2{color:var(--naes-purple)!important}
+body.home .home-section-heading p,
+body.home .home-announcements p,
+body.home .home-about p,
+body.home .home-coming-soon p{color:var(--naes-muted)!important}
+body.home .home-card-icon{background:#EDE4F6!important;color:var(--naes-purple)!important}
+body.home .home-quick-card em{color:var(--naes-purple)!important}
+body.home .home-quick-card:hover{border-color:var(--naes-gold)!important}
+body.home .home-announcements{background:var(--naes-lavender)!important;border-color:var(--naes-line)!important}
+body.home .home-announcement-empty{background:#fff!important;border-color:var(--naes-line)!important}
+body.home .home-announcement-empty>span{background:#EDE4F6!important;color:var(--naes-purple)!important}
+body.home .home-announcement-empty b{color:var(--naes-ink)!important}
+body.home .home-announcement-empty small{color:var(--naes-muted)!important}
+body.home .home-coming-tag{background:#EDE4F6!important;color:var(--naes-purple)!important}
+body.home .slides{border-color:#fff!important;box-shadow:0 18px 42px rgba(36,16,63,.15)!important}
+body.home .slides .dots button[aria-current="true"]{background:var(--naes-purple)!important}
+body.home .slides .pp{background:var(--naes-purple)!important}
+
+/* Keep the existing dark-mode switch functional on the Home page */
+body.home[data-theme="dark"]{
+  --bg:#10111b;--surface:#1c1d2b;--ink:#f1eff8;--muted:#c1bed0;
+  --line:#38394b;--accent:#a78bfa;--accent-ink:#171326;
+  --gold:#e2bd62;--goldtext:#f0cf7c;
+  background:#10111b!important;color:#f1eff8!important;
+}
+body.home[data-theme="dark"] .hero{
+  background:radial-gradient(circle at 76% 15%,rgba(140,104,211,.18) 0 11%,transparent 11.2%),
+    radial-gradient(circle at 9% 95%,rgba(255,199,92,.10) 0 15%,transparent 15.2%),
+    linear-gradient(112deg,#1b1829 0%,#211b31 100%)!important;
+}
+body.home[data-theme="dark"] .hero-text h1,
+body.home[data-theme="dark"] .home-section-heading h2,
+body.home[data-theme="dark"] .home-announcements h2,
+body.home[data-theme="dark"] .home-about h2,
+body.home[data-theme="dark"] .home-coming-soon h2{color:#f3efff!important}
+body.home[data-theme="dark"] .hero-text .lead,
+body.home[data-theme="dark"] .home-section-heading p,
+body.home[data-theme="dark"] .home-announcements p,
+body.home[data-theme="dark"] .home-about p,
+body.home[data-theme="dark"] .home-coming-soon p{color:#c1bed0!important}
+body.home[data-theme="dark"] .home-quick-card,
+body.home[data-theme="dark"] .home-about,
+body.home[data-theme="dark"] .home-announcement-empty{
+  background:#1c1d2b!important;border-color:#38394b!important;color:#f1eff8!important;
+}
+body.home[data-theme="dark"] .home-announcements{background:#191827!important;border-color:#38394b!important}
+body.home[data-theme="dark"] .home-announcement-empty b{color:#f1eff8!important}
+body.home[data-theme="dark"] .home-announcement-empty small{color:#c1bed0!important}
+body.home[data-theme="dark"] .home-footer{background:#171824!important}
+body.home[data-theme="dark"] header{background:#171824!important}
+body.home[data-theme="dark"] header .brand,
+body.home[data-theme="dark"] header nav.top a{color:#f3efff!important}
+
+/* Mobile refinements: readable surfaces and comfortable touch targets */
 @media(max-width:640px){
- body{background:var(--naes-lavender)!important}
- main,.main,.page-main{padding-left:16px!important;padding-right:16px!important}
- button,.btn,.button,input[type=submit]{min-height:44px}
- .card,.panel,.form-card,.content-card,.info-card,.action-card,.event-card{
-   border-radius:16px!important;box-shadow:0 5px 18px rgba(36,16,63,.06)!important;
- }
+  body:not(.home){background:var(--naes-lavender)!important}
+  body .btn,body button.btn,body input[type=submit],body .primary-action{min-height:44px}
+  .welcome-card,.purpose-card,.register-card,.register-aside,
+  .pay-panel,.pay-side,.receipt-panel,.receipt-preview-panel,
+  .panel,.side-card,.contact-card,.person-card{
+    border-radius:16px!important;
+    box-shadow:0 5px 18px rgba(36,16,63,.06)!important;
+  }
+  .welcome-hero,.register-hero,.pay-hero,.receipt-hero,.speak-hero,.about-hero{
+    border-radius:18px!important;
+  }
 }

@@ -15,7 +15,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="naes-theme.css">
 <style>
 :root{--about-purple:#2a1a77;--about-deep:#1c1256;--about-gold:#e2b84f;--about-ink:#20184b;--about-muted:#6e6a83;--about-line:#e9e5f1;--about-bg:#f7f6fb}
 *{box-sizing:border-box}
@@ -63,6 +62,22 @@ body.wide>footer a{color:#5541a1;text-decoration:none}
 @media(max-width:680px){.about-wrap{width:min(100% - 28px,1440px);padding-top:18px}.about-hero{grid-template-columns:1fr;min-height:0;padding:34px 25px 25px;border-radius:21px}.hero-art{min-height:190px;margin-top:15px}.orbit-one{width:190px}.orbit-two{width:140px}.hero-mark{width:112px;height:112px;border-radius:30px;font-size:78px}.hero-caption{right:4%;bottom:0}.content-section{padding-top:40px}.timeline,.advisers-grid,.presidents-grid,.contact-grid{grid-template-columns:1fr}.timeline li{padding:20px}.person-card{padding:15px}.person-card img{width:66px;height:66px}.current-tag{position:static;margin-left:auto;align-self:flex-start}.join-banner{margin-top:42px;align-items:flex-start;flex-direction:column}.join-actions{gap:16px}body.wide>footer{width:calc(100% - 28px)}}
 @media(prefers-reduced-motion:reduce){.hero-btn{transition:none}}
 </style>
+
+<style id="naes-shared-home-footer">
+/* Shared footer: matched to the current Home page */
+.home-footer{width:100%;margin:0!important;padding:30px clamp(20px,5vw,76px)!important;background:#17113e!important;color:#fff!important;box-sizing:border-box}
+.home-footer-inner{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:18px 30px;align-items:center}
+.home-footer-inner>div>b{font-size:20px;font-weight:800;letter-spacing:-.03em;color:#fff!important}
+.home-footer-inner p{margin:5px 0 0;color:rgba(255,255,255,.7)!important;font-size:12px}
+.home-footer-inner nav{display:flex;flex-wrap:wrap;gap:10px 20px;background:transparent!important}
+.home-footer-inner nav a{color:#fff!important;text-decoration:none;font-size:13px;font-weight:600}
+.home-footer-inner nav a:hover{text-decoration:underline}
+.home-footer-inner>small{grid-column:1/-1;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.65)!important;font-size:11px}
+@media(max-width:950px){.home-footer-inner{grid-template-columns:1fr}.home-footer-inner>small{grid-column:auto}}
+@media(max-width:650px){.home-footer{padding:26px 18px!important}.home-footer-inner nav{gap:12px 16px}}
+</style>
+
+  <link rel="stylesheet" href="naes-theme.css">
 </head>
 <body class="wide">
 <header>
@@ -146,7 +161,12 @@ body.wide>footer a{color:#5541a1;text-decoration:none}
     <div class="join-actions"><a class="hero-btn light" href="register.html">Register Now ↗</a><a class="join-pay" href="pay.html">Pay Dues</a></div>
   </section>
 </main>
-<footer class="wrap">© NAESOAU · Obafemi Awolowo University, Ile-Ife<br><a href="privacy.html">Privacy Notice</a> · <a href="admin.html">Executive Login</a></footer>
+<footer class="home-footer">
+  <div class="home-footer-inner"><div><b>NAES-OAU</b><p>Entrepreneurship Students · Obafemi Awolowo University, Ile-Ife</p></div>
+    <nav aria-label="Footer navigation"><a href="about.html">About</a><a href="register.html">Register</a><a href="pay.html">Pay Dues</a><a href="speak.html">Speak Up</a><a href="privacy.html">Privacy Notice</a></nav>
+    <small>© NAES-OAU. All rights reserved.</small>
+  </div>
+</footer>
 <script src="student.js"></script>
 <script src="menu.js"></script>
 </body></html>
