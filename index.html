@@ -279,9 +279,30 @@ body.home .home-content{padding-top:38px}
 
 <style id="homepage-gold-only-update">
 body.home {
-  --gold: #bd9235;
+  --gold: #a87918;
   --goldtext: #76520b;
+  --ink: #21194a;
+  --muted: #5f5b70;
 }
+/* Improve text contrast while preserving the existing homepage design */
+body.home .home-section-heading h2,
+body.home .home-announcements h2,
+body.home .home-about h2,
+body.home .home-coming-soon h2 {
+  color: #21194a !important;
+}
+body.home .home-section-heading p,
+body.home .home-announcements p,
+body.home .home-about p,
+body.home .home-coming-soon p {
+  color: #5f5b70 !important;
+}
+body.home .home-eyebrow,
+body.home .hero-tagline,
+body.home .home-text-link {
+  color: #76520b !important;
+}
+body.home .home-eyebrow { font-weight: 800; }
 </style>
 
 </head>
