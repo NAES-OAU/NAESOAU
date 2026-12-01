@@ -198,3 +198,113 @@ $("f").addEventListener("submit",async e=>{
   }
   if(!done)unlock("submit");
 });
+
+
+/* Registration status checker — uses the existing Supabase client from common.js. */
+(function initRegistrationStatusChecker() {
+  const regInput = document.getElementById("checkReg");
+  const phoneInput = document.getElementById("checkPhone");
+  const button = document.getElementById("checkRegBtn");
+  const status = document.getElementById("regStatus");
+
+  if (!regInput || !phoneInput || !button || !status) {
+    console.warn("Registration status checker: its HTML elements were not found.");
+    return;
+  }
+
+  function showRegistrationStatus(message, kind) {
+    status.textContent = message;
+    status.className = "msg" + (kind ? " " + kind : "");
+    status.style.display = "block";
+  }
+
+  function normalizePhone(value) {
+    let digits = String(value || "").replace(/\D/g, "");
+    if (digits.startsWith("234") && digits.length === 13) {
+      digits = "0" + digits.slice(3);
+    }
+    return digits;
+  }
+
+  button.addEventListener("click", async function () {
+    const rawRegNo = regInput.value.trim();
+    const regNo = typeof normReg === "function"
+      ? normReg(rawRegNo)
+      : rawRegNo.toUpperCase().replace(/\s+/g, "");
+    const phone = normalizePhone(phoneInput.value);
+
+    if (!regNo || !phoneInput.value.trim()) {
+      showRegistrationStatus(
+        "Please enter both your matric number and the WhatsApp number you used during registration.",
+        "err"
+      );
+      return;
+    }
+
+    if (phone.length < 10) {
+      showRegistrationStatus("Please enter a valid WhatsApp number.", "err");
+      return;
+    }
+
+    if (typeof sb === "undefined" || !sb || typeof sb.rpc !== "function") {
+      showRegistrationStatus(
+        "The registration checker could not connect to the service. Please refresh the page and try again.",
+        "err"
+      );
+      console.error("Registration status checker: Supabase client 'sb' is unavailable.");
+      return;
+    }
+
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = "Checking...";
+    showRegistrationStatus("Checking your details. Please wait...", "");
+
+    try {
+      const { data, error } = await sb.rpc("check_my_registration", {
+        p_reg_no: regNo,
+        p_phone: phone
+      });
+
+      if (error) {
+        console.error("Supabase registration status error:", error);
+        throw error;
+      }
+
+      if (data === true) {
+        showRegistrationStatus(
+          "Registration confirmed! Your matric number and WhatsApp number match an existing NAES-OAU registration. You do not need to register again.",
+          "ok"
+        );
+      } else if (data === false) {
+        showRegistrationStatus(
+          "We couldn't find a registration matching both details. Please check your matric number and WhatsApp number. If you have registered before, contact an NAES-OAU executive before submitting another registration.",
+          "err"
+        );
+      } else {
+        console.error("Unexpected registration checker response:", data);
+        showRegistrationStatus(
+          "The checker received an unexpected response. Please try again or contact an NAES-OAU executive.",
+          "err"
+        );
+      }
+    } catch (error) {
+      console.error("Registration status check failed:", error);
+      const message = error && error.message ? error.message : "";
+      if (message.includes("check_my_registration") || message.includes("schema cache")) {
+        showRegistrationStatus(
+          "The registration-checking function is not set up correctly in Supabase yet. Please contact the site administrator.",
+          "err"
+        );
+      } else {
+        showRegistrationStatus(
+          "We couldn't verify your registration right now. Please try again shortly.",
+          "err"
+        );
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText || "Check Registration";
+    }
+  });
+})();
