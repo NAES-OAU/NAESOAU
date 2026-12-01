@@ -427,30 +427,8 @@ body.home[data-theme="dark"] .home-footer{background:#090a12!important}
     <small>© NAES-OAU. All rights reserved.</small>
   </div>
 </footer>
-<script>
-(()=>{
-  const body=document.body,btn=document.getElementById('themeToggle');
-  if(!btn)return;
-  let saved='light';
-  try{saved=localStorage.getItem('naes-home-theme')||'light'}catch(e){}
-  const apply=(mode)=>{
-    const dark=mode==='dark';
-    body.setAttribute('data-theme',dark?'dark':'light');
-    btn.textContent=dark?'☀':'☾';
-    btn.setAttribute('aria-pressed',dark?'true':'false');
-    btn.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
-    btn.title=dark?'Switch to light mode':'Switch to dark mode';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#171824':'#2a1a77');
-  };
-  apply(saved==='dark'?'dark':'light');
-  btn.addEventListener('click',()=>{
-    const next=body.getAttribute('data-theme')==='dark'?'light':'dark';
-    apply(next);
-    try{localStorage.setItem('naes-home-theme',next)}catch(e){}
-  });
-})();
-</script>
 <script src="student.js"></script>
 <script src="menu.js"></script>
 <script src="hero-slides.js"></script>
+<script src="naes-theme.js"></script>
 </body></html>
