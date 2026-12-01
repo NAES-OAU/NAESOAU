@@ -37,9 +37,12 @@ async function signAll(bucket,paths){
 }
 async function signUrls(){
   pu={};ru={};
-  const pp=await signAll("photos",regs.filter(r=>!r.photo_data).map(r=>r.photo_path));
-  const rr=await signAll("receipts",allPays.map(p=>p.receipt_path).filter(Boolean));
-  pp.forEach(u=>pu[u.path]=u.signedUrl);rr.forEach(u=>ru[u.path]=u.signedUrl);
+  const [pp,rr]=await Promise.all([
+    signAll("photos",regs.filter(r=>!r.photo_data&&r.photo_path).map(r=>r.photo_path)),
+    signAll("receipts",allPays.map(p=>p.receipt_path).filter(Boolean))
+  ]);
+  pp.forEach(u=>{if(u.signedUrl)pu[u.path]=u.signedUrl});
+  rr.forEach(u=>{if(u.signedUrl)ru[u.path]=u.signedUrl});
 }
 async function openFull(path){
   const {data,error}=await sb.storage.from("photos").createSignedUrl(path,300);
@@ -64,26 +67,44 @@ async function loadAdmin(){
     try{await sb.auth.signOut()}catch(e){}
     return;
   }
+
   access={role:row.role,perms:row.perms};
-  try{const u=await sb.auth.getUser();meId=u.data&&u.data.user?u.data.user.id:"";meEmail=u.data&&u.data.user?u.data.user.email:""}catch(e){}
+  const userPromise=sb.auth.getUser();
+  const settingsPromise=sb.from("app_settings").select("value").eq("key","session").maybeSingle();
+  const regsPromise=can("students_read")?fetchAll("registrations"):Promise.resolve({data:[],error:null});
+  const paysPromise=can("payments_read")?fetchAll("payments"):Promise.resolve({data:[],error:null});
+  const feedbackPromise=can("feedback_read")?fetchAll("feedback"):Promise.resolve({data:[],error:null});
+  const execPromise=can("admins")?loadExecs():Promise.resolve();
+  const logPromise=can("admins")?loadLog():Promise.resolve();
+  const mfaPromise=refreshMfaUi();
+
+  const [u,settings,a,b,fb]=await Promise.all([
+    userPromise,settingsPromise,regsPromise,paysPromise,feedbackPromise
+  ]);
+  meId=u.data&&u.data.user?u.data.user.id:"";
+  meEmail=u.data&&u.data.user?u.data.user.email:"";
   $("who").textContent=(meEmail||"Signed in")+" · "+(ROLES[access.role]||access.role);
   showEl("login",false);showEl("mfaForm",false);showEl("data",true);
   showEl("secSettings",can("settings"));showEl("secStudents",can("students_read"));
   showEl("secFeedback",can("feedback_read"));showEl("secExec",can("admins"));
   showEl("csvPay",can("payments_read"));
-  const s=await sb.from("app_settings").select("value").eq("key","session").maybeSingle();
-  if(s.data)session=s.data.value;
+
+  if(settings.data)session=settings.data.value;
   $("sessInput").value=session;
-  regs=[];allPays=[];pays={};
-  if(can("students_read")){const a=await fetchAll("registrations");if(a.error){say("dmsg","Could not load registrations.","err");return}regs=a.data}
-  if(can("payments_read")){const b=await fetchAll("payments");if(b.error){say("dmsg","Could not load payments.","err");return}allPays=b.data||[]}
+  if(a.error){say("dmsg","Could not load registrations.","err");return}
+  if(b.error){say("dmsg","Could not load payments.","err");return}
+  regs=a.data||[];
+  allPays=b.data||[];
+  pays={};
   allPays.forEach(p=>{if(p.session===session&&!pays[p.reg_no])pays[p.reg_no]=p});
+
+  renderRegs();
+  renderSummary();
+  if(can("feedback_read"))renderFeedback(fb.data||[]);
   await signUrls();
-  renderRegs();renderSummary();
-  if(can("feedback_read")){const fb=await fetchAll("feedback");renderFeedback(fb.data||[])}
-  if(can("admins")){loadExecs();loadLog()}
-  refreshMfaUi();
-  if(!access.perms.length)say("dmsg","You are signed in but have no access yet. Ask a Super Admin to check your role.","err");
+  renderRegs();
+
+  Promise.allSettled([execPromise,logPromise,mfaPromise]);
 }
 function renderRegs(){
   const q=$("q").value.trim().toUpperCase(),lv=$("fLevel").value,du=$("fDues").value,dp=$("fDup").value,dups=findDups();
@@ -276,7 +297,6 @@ $("clean").addEventListener("click",async()=>{
 
 /* ---------- CSV ---------- */
 function download(name,rows){
-  // Stop spreadsheet formulas: text from students that starts with = @ + - is prefixed with '
   const safe=x=>{const t=String(x??"");return /^[=@\t\r]/.test(t)||(/^[+-]/.test(t)&&!/^[+-]?[\d\s()-]+$/.test(t))?"'"+t:t};
   const q=x=>'"'+safe(x).replace(/"/g,'""')+'"';
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download=name;a.click();
@@ -388,4 +408,3 @@ $("logRefresh").addEventListener("click",loadLog);
 
 /* Already signed in on this device? Go straight to the dashboard. */
 (async()=>{try{const {data}=await sb.auth.getSession();if(data.session)afterAuth()}catch(e){}})();
-
