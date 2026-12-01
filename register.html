@@ -57,6 +57,93 @@ body.register-page footer.wrap{width:min(1240px,calc(100% - 40px));max-width:124
 @media(prefers-reduced-motion:reduce){.register-submit{transition:none}}
 </style>
 
+.registration-status-card {
+  margin: 28px 0 10px;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e7e3f1);
+  border-radius: 22px;
+  box-shadow: 0 12px 36px rgba(32, 20, 83, .06);
+}
+
+.status-card-heading {
+  max-width: 650px;
+  margin-bottom: 20px;
+}
+
+.status-kicker {
+  color: #5942b2;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.status-card-heading h2 {
+  margin: 8px 0;
+  color: var(--ink, #21194a);
+  font-size: clamp(21px, 3vw, 27px);
+}
+
+.status-card-heading p {
+  color: var(--muted, #716d80);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.status-form {
+  max-width: 560px;
+  display: grid;
+  gap: 10px;
+}
+
+.status-form label {
+  color: var(--ink, #21194a);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.status-form input {
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #ded9ec);
+  border-radius: 11px;
+  background: var(--surface, #fff);
+  color: var(--ink, #21194a);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.status-form input:focus {
+  outline: none;
+  border-color: #6b55c6;
+  box-shadow: 0 0 0 3px rgba(107, 85, 198, .13);
+}
+
+.status-form button {
+  min-height: 49px;
+  margin-top: 8px;
+  font-weight: 800;
+}
+
+.status-form button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+#regStatus {
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+
+@media(max-width:600px) {
+  .registration-status-card {
+    padding: 19px 15px;
+    border-radius: 18px;
+  }
+}
+
 <style id="naes-shared-home-footer">
 /* Shared footer: matched to the current Home page */
 .home-footer{width:100%;margin:0!important;padding:30px clamp(20px,5vw,76px)!important;background:#17113e!important;color:#fff!important;box-sizing:border-box}
@@ -149,6 +236,44 @@ body.register-page footer.wrap{width:min(1240px,calc(100% - 40px));max-width:124
       <div class="register-note"><strong>Before you submit</strong><br>Check your matric number, email address and WhatsApp number. You may need these details when making payment and retrieving your receipt.</div>
     </aside>
   </div>
+  
+<section class="registration-status-card" aria-labelledby="statusTitle">
+  <div class="status-card-heading">
+    <span class="status-kicker">Already registered?</span>
+    <h2 id="statusTitle">Check Your Registration Status</h2>
+    <p>
+      Not sure whether you have registered before?
+      Enter the matric number and WhatsApp number you used
+      during registration to check.
+    </p>
+  </div>
+
+  <div class="status-form">
+    <label for="checkReg">Registration Number / Matric Number</label>
+    <input
+      id="checkReg"
+      type="text"
+      placeholder="e.g. ERT/2022/041"
+      autocapitalize="characters"
+      autocomplete="off"
+    >
+
+    <label for="checkPhone">Registered WhatsApp Number</label>
+    <input
+      id="checkPhone"
+      type="tel"
+      placeholder="Enter the WhatsApp number used"
+      autocomplete="tel"
+    >
+
+    <button class="btn" id="checkRegBtn" type="button">
+      Check Registration
+    </button>
+
+    <p id="regStatus" class="msg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
 </main>
 <footer class="home-footer">
   <div class="home-footer-inner"><div><b>NAES-OAU</b><p>Entrepreneurship Students · Obafemi Awolowo University, Ile-Ife</p></div>
