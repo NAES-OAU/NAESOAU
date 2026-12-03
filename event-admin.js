@@ -4,6 +4,9 @@
   const show = (id, yes) => $(id).classList.toggle("hidden", !yes);
   let selectedEvent = null, events = [], tickets = [], editingId = null, scanner = null, scanRunning = false;
   let access = { role: "", perms: [] };
+  let reviewerOnly = false;
+  const isEventAdmin = () => access.perms.includes("admins");
+  const canReviewPayments = () => access.perms.includes("event_payments_review") || isEventAdmin();
   const money = n => "₦" + Number(n || 0).toLocaleString("en-NG");
   const msg = (id, text, kind="") => { $(id).textContent = text; $(id).className = "msg" + (kind ? " " + kind : ""); };
   const escapeText = s => String(s ?? "");
@@ -12,76 +15,24 @@
   const errText = e => String(e?.message || e || "Something went wrong.");
   const setBusy = (id,on,label) => { const b=$(id); if(!b.dataset.label)b.dataset.label=b.textContent; b.disabled=on; b.textContent=on?label:b.dataset.label; };
   function addText(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el;}
-  function safeError(e){const s=errText(e); if(/row-level security|permission denied|42501/i.test(s))return "Supabase blocked this action. Confirm the correct event permissions and storage policies are installed.";return s;}
-
-  function ensureReviewWorkspace(){
-    let root=$("reviewWorkspace");
-    if(root)return root;
-    root=document.createElement("section");root.id="reviewWorkspace";root.className="panel hidden";
-    root.innerHTML='<div class="panel-head"><div><h2 style="margin:0">Event payment receipts</h2><p class="hint" style="margin:5px 0 0">Review uploaded PalmPay receipts. Approve only after confirming that the money has reached the NAES-OAU account.</p></div><div class="actions"><button class="btn alt" id="refreshReview" type="button">Refresh</button><button class="btn danger" id="reviewSignOut" type="button">Sign Out</button></div></div><div id="reviewMsg" class="msg" role="status">Loading receipts…</div><div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Event</th><th>Member</th><th>Reg. No.</th><th>Phone</th><th>Amount</th><th>Submitted</th><th>Receipt</th><th>Decision</th></tr></thead><tbody id="reviewRows"><tr><td colspan="8" class="empty">Loading receipts…</td></tr></tbody></table></div>';
-    $("workspace").parentNode.insertBefore(root,$("workspace"));
-    $("refreshReview").addEventListener("click",loadReviewQueue);
-    $("reviewSignOut").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
-    return root;
-  }
+  function safeError(e){const s=errText(e); if(/row-level security|permission denied|42501/i.test(s))return "Supabase blocked this action. Please confirm your executive role permissions and the event-payment policies are installed.";return s;}
 
   async function verifyAccess(){
     const {data:sessionData,error:sessionError}=await sb.auth.getSession();
     if(sessionError)throw sessionError;
-    if(!sessionData.session){show("loginPanel",true);show("deniedPanel",false);show("workspace",false);if($("reviewWorkspace"))show("reviewWorkspace",false);$("who").textContent="Executive sign-in required";return false;}
+    if(!sessionData.session){show("loginPanel",true);show("deniedPanel",false);show("workspace",false);$("who").textContent="Executive sign-in required";return false;}
     const {data,error}=await sb.rpc("my_access");
     const row=Array.isArray(data)?data[0]:data;
-    if(error||!row||!Array.isArray(row.perms)){await sb.auth.signOut();show("loginPanel",true);show("deniedPanel",false);show("workspace",false);if($("reviewWorkspace"))show("reviewWorkspace",false);msg("loginMsg","Could not verify your executive access. Please sign in again.","err");return false;}
+    if(error||!row||!Array.isArray(row.perms)){await sb.auth.signOut();show("loginPanel",true);show("deniedPanel",false);show("workspace",false);msg("loginMsg","Could not verify your executive access. Please sign in again.","err");return false;}
     access={role:row.role||"",perms:row.perms};
-    const isAdmin=access.perms.includes("admins");
-    const canReview=access.perms.includes("event_payments_review");
-    if(!isAdmin&&!canReview){show("loginPanel",false);show("deniedPanel",true);show("workspace",false);if($("reviewWorkspace"))show("reviewWorkspace",false);$("who").textContent="Access restricted";return false;}
+    const admin=isEventAdmin(), reviewer=canReviewPayments();
+    if(!admin&&!reviewer){show("loginPanel",false);show("deniedPanel",true);show("workspace",false);$("who").textContent="Access restricted";return false;}
+    reviewerOnly=!admin;
     const {data:u}=await sb.auth.getUser();
-    if(isAdmin){
-      $("who").textContent=(u?.user?.email||"Executive")+" · Event administrator";
-      show("loginPanel",false);show("deniedPanel",false);show("workspace",true);if($("reviewWorkspace"))show("reviewWorkspace",false);
-      return "admin";
-    }
-    $("who").textContent=(u?.user?.email||"Executive")+" · Payment receipt reviewer";
-    show("loginPanel",false);show("deniedPanel",false);show("workspace",false);show(ensureReviewWorkspace().id,true);
-    return "review";
-  }
-
-  async function loadReviewQueue(){
-    const body=$("reviewRows");body.textContent="";
-    const loading=body.insertRow();const loadingCell=loading.insertCell();loadingCell.colSpan=8;loadingCell.className="empty";loadingCell.textContent="Loading payment receipts…";
-    msg("reviewMsg","Loading payment receipts…");
-    const {data,error}=await sb.rpc("naes_event_payment_queue");
-    if(error){body.textContent="";const tr=body.insertRow();const td=tr.insertCell();td.colSpan=8;td.className="empty";td.textContent=safeError(error);msg("reviewMsg",safeError(error),"err");return;}
-    const rows=Array.isArray(data)?data:[];body.textContent="";
-    if(!rows.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=8;td.className="empty";td.textContent="No payment receipts are waiting for review.";msg("reviewMsg","All caught up. No pending receipts.","ok");return;}
-    rows.forEach(t=>{
-      const tr=body.insertRow();
-      [t.event_title||"Event",t.member_name||"—",t.reg_no||"—",t.phone||"—",money(t.amount),dateText(t.created_at)].forEach(v=>{const td=tr.insertCell();td.textContent=escapeText(v);});
-      const receipt=tr.insertCell();
-      const view=document.createElement("button");view.className="btn alt";view.type="button";view.textContent="Open receipt";view.onclick=()=>openReviewReceipt(t.receipt_path);receipt.appendChild(view);
-      const action=tr.insertCell();action.className="actions";
-      const approve=document.createElement("button");approve.className="btn gold";approve.type="button";approve.textContent="Approve";approve.onclick=()=>decideReview(t,true);action.appendChild(approve);
-      const reject=document.createElement("button");reject.className="btn danger";reject.type="button";reject.textContent="Reject";reject.onclick=()=>decideReview(t,false);action.appendChild(reject);
-    });
-    msg("reviewMsg",rows.length+" receipt(s) awaiting verification. Confirm each transfer in PalmPay before approving.","ok");
-  }
-
-  async function openReviewReceipt(path){
-    if(!path){msg("reviewMsg","No receipt file is attached to this ticket.","err");return;}
-    const {data,error}=await sb.storage.from("event-payment-proofs").createSignedUrl(path,300);
-    if(error||!data?.signedUrl){msg("reviewMsg","Could not open receipt. Check the event-payment-proofs reviewer read policy.","err");return;}
-    window.open(data.signedUrl,"_blank","noopener,noreferrer");
-  }
-
-  async function decideReview(ticket,approve){
-    const action=approve?"approve":"reject";
-    const prompt=approve?"Have you confirmed that this exact payment has reached the NAES-OAU PalmPay account? Only approve after confirming receipt of funds.":"Reject this event ticket payment receipt?";
-    if(!confirm(prompt))return;
-    const {error}=await sb.rpc("naes_event_review_payment",{p_ticket_id:ticket.ticket_id,p_approve:approve});
-    if(error){msg("reviewMsg",safeError(error),"err");return;}
-    msg("reviewMsg",approve?"Payment approved. The ticket has been issued.":"Payment receipt rejected.","ok");
-    await loadReviewQueue();
+    $("who").textContent=(u?.user?.email||"Executive")+(admin?" · Event administrator":" · Payment reviewer");
+    show("loginPanel",false);show("deniedPanel",false);show("workspace",true);
+    show("adminManager",admin);show("reviewerPanel",reviewerOnly);
+    return true;
   }
 
   async function refreshAll(){
@@ -197,10 +148,48 @@
     window.open(data.signedUrl,"_blank","noopener,noreferrer");
   }
   async function reviewPayment(ticket,approve){
-    if(!confirm(approve?"Have you confirmed that the money has reached the NAES-OAU PalmPay account? Approve this event payment?":"Reject this event payment receipt?"))return;
+    const prompt=approve?"Confirm that the funds have arrived in the NAES-OAU PalmPay account before approving this ticket. Continue?":"Reject this event ticket payment?";if(!confirm(prompt))return;
     const {error}=await sb.rpc("naes_event_review_payment",{p_ticket_id:ticket.id,p_approve:approve});
     if(error){msg("checkinMsg",safeError(error),"err");return;}msg("checkinMsg","Ticket payment "+(approve?"approved":"rejected")+".","ok");await loadTickets();
   }
+  async function refreshPaymentQueue(){
+    msg("reviewMsg","Loading pending payment receipts…");
+    const {data,error}=await sb.rpc("naes_event_payment_queue");
+    if(error){msg("reviewMsg",safeError(error),"err");return;}
+    renderPaymentQueue(data||[]);
+    msg("reviewMsg",(data||[]).length?"Pending event payments loaded. Verify each transfer in PalmPay before approving.":"There are no pending event-payment receipts.","ok");
+  }
+  function renderPaymentQueue(rows){
+    const body=$("reviewRows");body.textContent="";
+    if(!rows.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=8;td.className="empty";td.textContent="No pending event-payment receipts.";return;}
+    rows.forEach(item=>{
+      const ticket={...item,id:item.id||item.ticket_id,receipt_path:item.receipt_path};
+      const tr=body.insertRow();
+      const values=[item.event_title||item.title||"Event",item.member_name||item.full_name||"—",item.reg_no||"—",item.phone||"—",money(item.amount??item.ticket_price),dateText(item.created_at)];
+      values.forEach(v=>{const td=tr.insertCell();td.textContent=escapeText(v);});
+      const receipt=tr.insertCell();
+      if(ticket.receipt_path){const view=document.createElement("button");view.className="btn alt";view.type="button";view.textContent="View receipt";view.onclick=()=>viewReviewerReceipt(ticket);receipt.appendChild(view);}else receipt.textContent="Not uploaded";
+      const action=tr.insertCell();
+      if(ticket.receipt_path){
+        const approve=document.createElement("button");approve.className="btn gold";approve.type="button";approve.textContent="Approve";approve.onclick=()=>reviewQueuedPayment(ticket,true);action.appendChild(approve);
+        const reject=document.createElement("button");reject.className="btn danger";reject.type="button";reject.textContent="Reject";reject.onclick=()=>reviewQueuedPayment(ticket,false);action.appendChild(reject);
+      }else action.textContent="Awaiting receipt";
+    });
+  }
+  async function viewReviewerReceipt(ticket){
+    const {data,error}=await sb.storage.from("event-payment-proofs").createSignedUrl(ticket.receipt_path,300);
+    if(error||!data?.signedUrl){msg("reviewMsg","Could not open the receipt. Check the event-payment-proofs reviewer storage policy.","err");return;}
+    window.open(data.signedUrl,"_blank","noopener,noreferrer");
+  }
+  async function reviewQueuedPayment(ticket,approve){
+    const prompt=approve?"Have you confirmed that the money has arrived in the NAES-OAU PalmPay account? Only approve after checking the account. Continue?":"Reject this event-payment receipt?";
+    if(!confirm(prompt))return;
+    const {error}=await sb.rpc("naes_event_review_payment",{p_ticket_id:ticket.id,p_approve:approve});
+    if(error){msg("reviewMsg",safeError(error),"err");return;}
+    msg("reviewMsg","Payment "+(approve?"approved":"rejected")+" successfully.","ok");
+    await refreshPaymentQueue();
+  }
+
   async function checkIn(code){
     code=String(code||"").trim();if(!code){msg("checkinMsg","Enter or scan a ticket code first.","err");return;}
     setBusy("checkCode",true,"Checking…");
@@ -215,12 +204,12 @@
   }
   async function stopScanner(){if(scanner&&scanRunning){try{await scanner.stop();await scanner.clear();}catch(e){} }scanner=null;scanRunning=false;show("qrReader",false);$("startScan").disabled=false;$("stopScan").disabled=true;}
 
-  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){msg("loginMsg","Email or password is incorrect.","err");return;}msg("loginMsg","Signed in. Checking permissions…","ok");const mode=await verifyAccess();if(mode==="admin")await refreshAll();else if(mode==="review")await loadReviewQueue();});
+  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){msg("loginMsg","Email or password is incorrect.","err");return;}msg("loginMsg","Signed in. Checking permissions…","ok");if(await verifyAccess()){if(reviewerOnly)await refreshPaymentQueue();else await refreshAll();}});
   $("signOutDenied").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
   $("saveDraft").addEventListener("click",()=>saveEvent("draft"));$("publishEvent").addEventListener("click",()=>saveEvent("published"));$("resetForm").addEventListener("click",resetForm);
-  $("refreshEvents").addEventListener("click",refreshAll);$("refreshTickets").addEventListener("click",loadTickets);$("ticketSearch").addEventListener("input",renderTickets);$("ticketFilter").addEventListener("change",renderTickets);
+  $("refreshEvents").addEventListener("click",refreshAll);$("refreshTickets").addEventListener("click",loadTickets);$("refreshReviewQueue").addEventListener("click",refreshPaymentQueue);$("ticketSearch").addEventListener("input",renderTickets);$("ticketFilter").addEventListener("change",renderTickets);
   $("checkCode").addEventListener("click",()=>checkIn($("manualCode").value));$("manualCode").addEventListener("keydown",e=>{if(e.key==="Enter")checkIn($("manualCode").value)});
   $("startScan").addEventListener("click",startScanner);$("stopScan").addEventListener("click",stopScanner);
   window.addEventListener("pagehide",()=>{if(scanner&&scanRunning)scanner.stop().catch(()=>{});});
-  (async()=>{try{const mode=await verifyAccess();if(mode==="admin")await refreshAll();else if(mode==="review")await loadReviewQueue();}catch(e){show("loginPanel",true);msg("loginMsg",safeError(e),"err");}})();
+  (async()=>{try{if(await verifyAccess()){if(reviewerOnly)await refreshPaymentQueue();else await refreshAll();}}catch(e){show("loginPanel",true);msg("loginMsg",safeError(e),"err");}})();
 })();

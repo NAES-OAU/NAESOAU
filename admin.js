@@ -37,12 +37,9 @@ async function signAll(bucket,paths){
 }
 async function signUrls(){
   pu={};ru={};
-  const [pp,rr]=await Promise.all([
-    signAll("photos",regs.filter(r=>!r.photo_data&&r.photo_path).map(r=>r.photo_path)),
-    signAll("receipts",allPays.map(p=>p.receipt_path).filter(Boolean))
-  ]);
-  pp.forEach(u=>{if(u.signedUrl)pu[u.path]=u.signedUrl});
-  rr.forEach(u=>{if(u.signedUrl)ru[u.path]=u.signedUrl});
+  const pp=await signAll("photos",regs.filter(r=>!r.photo_data).map(r=>r.photo_path));
+  const rr=await signAll("receipts",allPays.map(p=>p.receipt_path).filter(Boolean));
+  pp.forEach(u=>pu[u.path]=u.signedUrl);rr.forEach(u=>ru[u.path]=u.signedUrl);
 }
 async function openFull(path){
   const {data,error}=await sb.storage.from("photos").createSignedUrl(path,300);
@@ -67,48 +64,27 @@ async function loadAdmin(){
     try{await sb.auth.signOut()}catch(e){}
     return;
   }
-
   access={role:row.role,perms:row.perms};
-  // These checks do not depend on one another, so run them together.
-  const userPromise=sb.auth.getUser();
-  const settingsPromise=sb.from("app_settings").select("value").eq("key","session").maybeSingle();
-  const regsPromise=can("students_read")?fetchAll("registrations"):Promise.resolve({data:[],error:null});
-  const paysPromise=can("payments_read")?fetchAll("payments"):Promise.resolve({data:[],error:null});
-  const feedbackPromise=can("feedback_read")?fetchAll("feedback"):Promise.resolve({data:[],error:null});
-  const execPromise=can("admins")?loadExecs():Promise.resolve();
-  const logPromise=can("admins")?loadLog():Promise.resolve();
-  const mfaPromise=refreshMfaUi();
-
-  const [u,settings,a,b,fb]=await Promise.all([
-    userPromise,settingsPromise,regsPromise,paysPromise,feedbackPromise
-  ]);
-  meId=u.data&&u.data.user?u.data.user.id:"";
-  meEmail=u.data&&u.data.user?u.data.user.email:"";
+  try{const u=await sb.auth.getUser();meId=u.data&&u.data.user?u.data.user.id:"";meEmail=u.data&&u.data.user?u.data.user.email:""}catch(e){}
   $("who").textContent=(meEmail||"Signed in")+" · "+(ROLES[access.role]||access.role);
   showEl("login",false);showEl("mfaForm",false);showEl("data",true);
   showEl("secSettings",can("settings"));showEl("secStudents",can("students_read"));
   showEl("secFeedback",can("feedback_read"));showEl("secExec",can("admins"));
+  showEl("eventReviewLink",can("admins")||can("event_payments_review"));
   showEl("csvPay",can("payments_read"));
-
-  if(settings.data)session=settings.data.value;
+  const s=await sb.from("app_settings").select("value").eq("key","session").maybeSingle();
+  if(s.data)session=s.data.value;
   $("sessInput").value=session;
-  if(a.error){say("dmsg","Could not load registrations.","err");return}
-  if(b.error){say("dmsg","Could not load payments.","err");return}
-  regs=a.data||[];
-  allPays=b.data||[];
-  pays={};
+  regs=[];allPays=[];pays={};
+  if(can("students_read")){const a=await fetchAll("registrations");if(a.error){say("dmsg","Could not load registrations.","err");return}regs=a.data}
+  if(can("payments_read")){const b=await fetchAll("payments");if(b.error){say("dmsg","Could not load payments.","err");return}allPays=b.data||[]}
   allPays.forEach(p=>{if(p.session===session&&!pays[p.reg_no])pays[p.reg_no]=p});
-
-  // Show the dashboard data immediately; image links can finish in the background.
-  renderRegs();
-  renderSummary();
-  if(can("feedback_read"))renderFeedback(fb.data||[]);
   await signUrls();
-  renderRegs();
-
-  // These are independent dashboard sections; allow them to finish without
-  // holding up the registrations, payments and summary display.
-  Promise.allSettled([execPromise,logPromise,mfaPromise]);
+  renderRegs();renderSummary();
+  if(can("feedback_read")){const fb=await fetchAll("feedback");renderFeedback(fb.data||[])}
+  if(can("admins")){loadExecs();loadLog()}
+  refreshMfaUi();
+  if(!access.perms.length)say("dmsg","You are signed in but have no access yet. Ask a Super Admin to check your role.","err");
 }
 function renderRegs(){
   const q=$("q").value.trim().toUpperCase(),lv=$("fLevel").value,du=$("fDues").value,dp=$("fDup").value,dups=findDups();

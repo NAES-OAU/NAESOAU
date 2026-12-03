@@ -1,22 +1,21 @@
-NAES-OAU EVENT & TICKET MANAGEMENT — DEPLOYMENT
+NAES-OAU Executive Dashboard and Event Payment Review
 
-Files in this bundle:
-- event-admin.html / event-admin.js: executive event management interface
-- menu.js: shared sidebar Events & Tickets icon/link and global light/dark switch
-- naes-theme.js: safe shared theme initializer (keeps the same localStorage key)
-- event-flyers-storage.sql: public flyer bucket + admin-only upload policies
+Files in this package:
+- admin.html       Existing Executive Dashboard layout, with Director of Socials role and a permission-controlled Event Payments shortcut.
+- admin.js         Existing dashboard logic retained, with only the Director of Socials role label and Event Payments shortcut visibility added.
+- event-admin.html Event management page with a separate restricted payment-review workspace.
+- event-admin.js   Role-aware event administration and receipt-review logic.
 
-DEPLOY
-1. Upload event-admin.html, event-admin.js, menu.js and naes-theme.js to the same website folder as index.html. Do not overwrite your existing naes-theme.css if it is already deployed; the event manager has its own matching light/dark styles.
-2. Replace the existing menu.js with the supplied menu.js. It injects Events & Tickets into every page that uses the shared menu.js and adds Event Management on admin.html / event-admin.html. It also creates a persistent light/dark toggle.
-3. Run event-flyers-storage.sql once in Supabase SQL Editor. This creates the public event-flyers bucket; uploads are restricted to signed-in users with the existing admins permission.
-4. Open https://YOUR-SITE/event-admin.html and sign in with an executive account that has the existing admins permission.
-5. Create an event and choose Save as Draft or Save & Publish. Published events appear on events.html.
+Deployment:
+1. Back up the current admin.html and admin.js.
+2. Upload/replace admin.html and admin.js in the same folder as your existing portal files.
+3. Upload event-admin.html and event-admin.js into that same folder.
+4. Keep common.js, menu.js, naes-theme.js, style.css, logo.png, and your other existing portal assets in place.
 
-IMPORTANT
-- The existing naes_events, naes_event_tickets tables and RPCs must already be installed (the SQL setup from the previous step).
-- This page uses the existing my_access() RPC and checks for the admins permission. It does not enable or require 2-factor authentication.
-- Student eligibility remains an existing registrations record matching registration number + phone. No dues payment is required.
-- Event ticket payments remain separate from the membership dues payments table.
-- Keep the student events.html / events.js files deployed in the same folder.
-- Ensure all pages that should show the sidebar include menu.js. Existing pages should keep their current naes-theme.css link so the global dark palette is applied. The supplied naes-theme.js is safe to use with the new menu.js; it will not bind the toggle twice.
+Access:
+- Administrators with the existing 'admins' permission retain event creation, editing, publishing, ticket management and QR check-in.
+- Treasurer and Director of Socials with 'event_payments_review' see only pending event-payment receipts and approve/reject actions.
+- Reviewers cannot access event creation, event editing/cancellation, or QR check-in from this page.
+- Receipt approval should happen only after confirming the transfer has arrived in the NAES-OAU PalmPay account.
+
+The SQL role/payment-review setup was already confirmed successful in the previous step; it is not repeated in this ZIP.
