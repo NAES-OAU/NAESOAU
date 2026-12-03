@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Events & Tickets – NAES-OAU</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="naes-theme.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{background:var(--bg,#f7f6fc);font-family:'Bricolage Grotesque',sans-serif}
+    .events-main{width:min(1180px,calc(100% - 32px));margin:30px auto 65px}
+    .events-hero{padding:clamp(28px,5vw,55px);border-radius:25px;color:#fff;background:linear-gradient(118deg,#241568,#4934a4 58%,#7656c8);box-shadow:0 18px 48px rgba(42,26,119,.16)}
+    .events-hero small{font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#e8e0ff}
+    .events-hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:13px 0}
+    .events-hero p{max-width:650px;line-height:1.7;color:#eeeaff;margin:0}
+    .events-section{margin-top:30px}
+    .events-section h2{font-size:25px;color:var(--ink,#21194a);margin:0 0 7px}
+    .events-section>p{color:var(--muted,#716d80);line-height:1.6}
+    .event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+    .event-card,.ticket-panel{background:var(--surface,#fff);border:1px solid var(--line,#e7e3f1);border-radius:20px;box-shadow:0 10px 30px rgba(32,20,83,.06);overflow:hidden}
+    .event-flyer{width:100%;height:210px;object-fit:cover;background:#eee}
+    .event-content{padding:22px}
+    .event-content h3{font-size:21px;margin:0 0 9px;color:var(--ink,#21194a)}
+    .event-description{color:var(--muted,#716d80);line-height:1.65;white-space:pre-wrap}
+    .event-meta{display:grid;gap:8px;margin:16px 0;color:var(--ink,#302b42);font-size:14px}
+    .event-meta span{display:flex;gap:9px;align-items:flex-start}
+    .event-price{font-weight:800;color:#4934a4;font-size:19px;margin:14px 0}
+    .event-card button,.events-button{border:0;border-radius:11px;padding:13px 18px;background:#4934a4;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+    .event-card button{width:100%}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .ticket-panel{padding:clamp(20px,3vw,30px);margin-top:28px}
+    .ticket-panel h2{margin:0 0 8px;color:var(--ink,#21194a)}
+    .ticket-panel>p{color:var(--muted,#716d80);line-height:1.6}
+    .ticket-form{max-width:580px;display:grid;gap:10px;margin-top:18px}
+    .ticket-form label{font-size:13px;font-weight:700;color:var(--ink,#302b42)}
+    .ticket-form input{width:100%;box-sizing:border-box;min-height:49px;padding:12px 14px;border:1px solid var(--line,#ded9ec);border-radius:11px;background:var(--surface,#fff);color:var(--ink,#21194a);font:inherit}
+    .ticket-form input:focus{outline:none;border-color:#6b55c6;box-shadow:0 0 0 3px rgba(107,85,198,.13)}
+    .ticket-form button{margin-top:8px}
+    .event-message{margin-top:14px;line-height:1.6;white-space:pre-wrap}
+    .event-message.ok{color:#16834a}.event-message.err{color:#c0392b}
+    .payment-box{display:none;margin-top:20px;padding:18px;border:1px solid var(--line,#e7e3f1);border-radius:15px;background:rgba(102,78,184,.045)}
+    .payment-box h3{margin:0 0 8px;color:var(--ink,#21194a)}
+    .payment-box p{color:var(--muted,#716d80);line-height:1.6}
+    .my-tickets{display:grid;gap:16px;margin-top:20px}
+    .my-ticket{padding:20px;border:1px solid var(--line,#e7e3f1);border-radius:16px;background:var(--surface,#fff)}
+    .my-ticket h3{margin:0 0 8px;color:var(--ink,#21194a)}
+    .ticket-status{display:inline-block;padding:5px 10px;border-radius:30px;background:#f0edff;color:#4934a4;font-size:12px;font-weight:800;text-transform:uppercase}
+    .ticket-qr{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:15px}
+    .ticket-qr canvas,.ticket-qr img{width:150px;height:150px;object-fit:contain;padding:8px;background:#fff;border:1px solid #eee;border-radius:10px}
+    .ticket-code{font-weight:800;overflow-wrap:anywhere}
+    .ticket-note{font-size:13px;color:var(--muted,#716d80);line-height:1.6}
+    .empty-state{padding:24px;text-align:center;border:1px dashed var(--line,#d8d1e9);border-radius:16px;color:var(--muted,#716d80)}
+    @media(max-width:700px){.events-main{width:calc(100% - 22px);margin-top:16px}.events-hero{border-radius:19px;padding:27px 21px}.event-grid{grid-template-columns:1fr}.event-flyer{height:190px}.event-content{padding:18px}.ticket-panel{padding:19px 15px}}
+  </style>
+</head>
+<body>
+<header>
+  <a href="index.html" aria-label="NAES-OAU home"><img class="logo" src="logo.png" alt="NAES-OAU logo"></a>
+  <a class="brand" href="index.html"><b>NAES-OAU</b><small>Entrepreneurship Students · Ile-Ife</small></a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="menu" aria-label="Pages">
+  <div class="drawer-top"><b>Menu</b><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
+  <a href="index.html">Home</a>
+  <a href="welcome.html">Welcome</a>
+  <a href="register.html">Register</a>
+  <a href="pay.html">Pay Dues</a>
+  <a href="receipt.html">Receipt</a>
+  <a href="events.html" aria-current="page">Events & Tickets</a>
+  <a href="speak.html">Speak Up</a>
+  <a href="about.html">About</a>
+  <a class="btn signin" href="admin.html">Sign in</a>
+  <div class="drawer-foot" id="menuWho"></div>
+</nav>
+
+<main class="events-main">
+  <section class="events-hero">
+    <small>NAES-OAU Community</small>
+    <h1>Events & Tickets</h1>
+    <p>Discover upcoming NAES-OAU events, reserve your ticket and keep your ticket QR code ready for entry.</p>
+  </section>
+
+  <section class="events-section">
+    <h2>Upcoming Events</h2>
+    <p>Only registered NAES-OAU members can reserve tickets. Membership dues payment is not required for ticket eligibility.</p>
+    <div id="eventsList" class="event-grid">
+      <div class="empty-state">Loading available events...</div>
+    </div>
+  </section>
+
+  <section class="ticket-panel" id="registrationPanel">
+    <h2>Register for an Event</h2>
+    <p>Choose an event above, then enter the registration number and phone number linked to your NAES-OAU membership.</p>
+    <form id="eventRegisterForm" class="ticket-form">
+      <input type="hidden" id="selectedEventId">
+      <label for="memberRegNo">Registration / Matric Number</label>
+      <input id="memberRegNo" autocomplete="off" autocapitalize="characters" required placeholder="Enter your matric number">
+      <label for="memberPhone">Registered WhatsApp Number</label>
+      <input id="memberPhone" type="tel" autocomplete="tel" required placeholder="Enter the phone number used during membership registration">
+      <button class="events-button" id="registerTicketBtn" type="submit">Continue to Ticket Registration</button>
+    </form>
+    <div id="registerMessage" class="event-message" role="status" aria-live="polite"></div>
+
+    <div class="payment-box" id="paymentBox">
+      <h3>Submit Your Event Payment Reference</h3>
+      <p>Make payment using the instructions provided by the event organisers. Enter your transaction reference below. Your ticket will remain pending until an executive confirms your payment.</p>
+      <form id="eventPaymentForm" class="ticket-form">
+        <input type="hidden" id="paymentTicketId">
+        <label for="paymentReference">Payment Reference / Transaction ID</label>
+        <input id="paymentReference" required maxlength="160" placeholder="Enter your payment reference">
+        <button class="events-button" id="submitPaymentBtn" type="submit">Submit Payment Reference</button>
+      </form>
+      <div id="paymentMessage" class="event-message" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="ticket-panel">
+    <h2>Retrieve My Tickets</h2>
+    <p>Already registered for an event? Enter the same membership details to view your ticket and QR code.</p>
+    <form id="retrieveTicketsForm" class="ticket-form">
+      <label for="retrieveRegNo">Registration / Matric Number</label>
+      <input id="retrieveRegNo" autocomplete="off" autocapitalize="characters" required placeholder="Enter your matric number">
+      <label for="retrievePhone">Registered WhatsApp Number</label>
+      <input id="retrievePhone" type="tel" autocomplete="tel" required placeholder="Enter your registered phone number">
+      <button class="events-button" id="retrieveTicketsBtn" type="submit">Find My Tickets</button>
+    </form>
+    <div id="retrieveMessage" class="event-message" role="status" aria-live="polite"></div>
+    <div id="myTickets" class="my-tickets"></div>
+  </section>
+</main>
+
+<footer class="home-footer">
+  <div class="home-footer-inner">
+    <div><b>NAES-OAU</b><p>Entrepreneurship Students · Obafemi Awolowo University, Ile-Ife</p></div>
+    <nav aria-label="Footer navigation">
+      <a href="about.html">About</a><a href="register.html">Register</a><a href="pay.html">Pay Dues</a><a href="events.html">Events</a><a href="speak.html">Speak Up</a>
+    </nav>
+    <small>© NAES-OAU. All rights reserved.</small>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="student.js"></script>
+<script src="common.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="events.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>
