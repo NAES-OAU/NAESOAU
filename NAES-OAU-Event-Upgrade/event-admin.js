@@ -1,0 +1,474 @@
+/* NAES-OAU Event & Ticket Management
+   Admins manage events and appoint event-specific reviewers.
+   Appointed reviewers can only view and decide receipts for their assigned events.
+*/
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const show = (id, yes) => { const el = $(id); if (el) el.classList.toggle("hidden", !yes); };
+  let selectedEvent = null;
+  let events = [];
+  let tickets = [];
+  let editingId = null;
+  let scanner = null;
+  let scanRunning = false;
+  let access = { role: "", perms: [], isAdmin: false, isReviewer: false };
+  let assignedEvents = [];
+
+  const money = n => "₦" + Number(n || 0).toLocaleString("en-NG");
+  const msg = (id, text, kind = "") => { const el = $(id); if (el) { el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); } };
+  const safe = value => String(value ?? "");
+  const dateText = value => value ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  const localInput = value => { if (!value) return ""; const d = new Date(value); const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
+  const errorText = error => String(error?.message || error || "Something went wrong.");
+  const safeError = error => {
+    const value = errorText(error);
+    if (/row-level security|permission denied|42501|FORBIDDEN/i.test(value)) return "This action is not permitted. Check the event-ticketing SQL and your event assignment.";
+    return value;
+  };
+  const setBusy = (id, busy, label) => {
+    const button = $(id);
+    if (!button) return;
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    button.disabled = busy;
+    button.textContent = busy ? label : button.dataset.label;
+  };
+  function addText(parent, tag, text, className) {
+    const element = document.createElement(tag);
+    element.textContent = safe(text);
+    if (className) element.className = className;
+    parent.appendChild(element);
+    return element;
+  }
+  function asArray(value) {
+    if (Array.isArray(value)) return value;
+    if (typeof value === "string") { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch (_) { return []; } }
+    if (value && Array.isArray(value.tickets)) return value.tickets;
+    if (value && Array.isArray(value.data)) return value.data;
+    return [];
+  }
+  function eventId(event) { return event?.id || event?.event_id || ""; }
+
+  async function verifyAccess() {
+    const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) {
+      show("loginPanel", true); show("deniedPanel", false); show("workspace", false);
+      $("who").textContent = "Executive sign-in required";
+      return false;
+    }
+
+    const { data, error } = await sb.rpc("my_access");
+    const row = Array.isArray(data) ? data[0] : data;
+    if (error || !row || !Array.isArray(row.perms)) {
+      await sb.auth.signOut();
+      show("loginPanel", true); show("deniedPanel", false); show("workspace", false);
+      msg("loginMsg", "Could not verify your executive access. Please sign in again.", "err");
+      return false;
+    }
+
+    access = { role: row.role || "", perms: row.perms, isAdmin: row.perms.includes("admins"), isReviewer: false };
+    const { data: userData } = await sb.auth.getUser();
+    const email = userData?.user?.email || "Executive";
+
+    if (access.isAdmin) {
+      access.isReviewer = true;
+      $("who").textContent = email + " · Event administrator";
+      show("loginPanel", false); show("deniedPanel", false); show("workspace", true);
+      show("adminOnlyArea", true); show("reviewerWorkspace", false); show("ticketPanel", true);
+      show("qrCheckinBox", true);
+      return true;
+    }
+
+    const assigned = await sb.rpc("naes_event_my_assigned_events");
+    if (assigned.error) {
+      show("loginPanel", false); show("deniedPanel", true); show("workspace", false);
+      $("who").textContent = "Access restricted";
+      return false;
+    }
+    assignedEvents = asArray(assigned.data).map(item => ({
+      id: item.event_id || item.id,
+      title: item.title,
+      event_date: item.event_date,
+      venue: item.venue,
+      ticket_price: item.ticket_price,
+      pending_count: item.pending_count
+    })).filter(item => item.id);
+
+    if (!assignedEvents.length) {
+      show("loginPanel", false); show("deniedPanel", true); show("workspace", false);
+      $("who").textContent = "No event review appointment";
+      return false;
+    }
+
+    access.isReviewer = true;
+    $("who").textContent = email + " · Appointed payment reviewer";
+    show("loginPanel", false); show("deniedPanel", false); show("workspace", true);
+    show("adminOnlyArea", false); show("reviewerWorkspace", true); show("ticketPanel", true);
+    show("qrCheckinBox", false);
+    populateAssignedEvents();
+    $("ticketFilter").value = "pending";
+    $("ticketFilter").disabled = true;
+    return true;
+  }
+
+  function populateAssignedEvents() {
+    const select = $("assignedEventSelect");
+    select.textContent = "";
+    assignedEvents.forEach(event => {
+      const option = new Option(`${event.title} · ${Number(event.pending_count || 0)} pending`, event.id);
+      select.add(option);
+    });
+    if (!assignedEvents.length) {
+      select.add(new Option("No assigned events", ""));
+      selectedEvent = null;
+      renderTickets();
+      return;
+    }
+    const current = assignedEvents.find(event => event.id === selectedEvent?.id) || assignedEvents[0];
+    select.value = current.id;
+    selectedEvent = current;
+    loadTickets();
+  }
+
+  async function refreshAssignedEvents() {
+    msg("reviewerWorkspaceMsg", "Refreshing your event assignments…");
+    const { data, error } = await sb.rpc("naes_event_my_assigned_events");
+    if (error) { msg("reviewerWorkspaceMsg", safeError(error), "err"); return; }
+    assignedEvents = asArray(data).map(item => ({
+      id: item.event_id || item.id, title: item.title, event_date: item.event_date,
+      venue: item.venue, ticket_price: item.ticket_price, pending_count: item.pending_count
+    })).filter(item => item.id);
+    populateAssignedEvents();
+    msg("reviewerWorkspaceMsg", assignedEvents.length ? "Your assigned events are up to date." : "You currently have no assigned events.", "ok");
+  }
+
+  async function refreshAll() {
+    if (!access.isAdmin) return refreshAssignedEvents();
+    msg("eventMsg", "Loading events and ticket records…");
+    const [eventResult, ticketResult] = await Promise.all([
+      sb.from("naes_events").select("*").order("created_at", { ascending: false }),
+      sb.from("naes_event_tickets").select("*").order("created_at", { ascending: false })
+    ]);
+    if (eventResult.error) { msg("eventMsg", safeError(eventResult.error), "err"); return; }
+    events = eventResult.data || [];
+    if (ticketResult.error) {
+      tickets = [];
+      msg("eventMsg", "Events loaded, but ticket totals could not be read: " + safeError(ticketResult.error), "err");
+    } else tickets = ticketResult.data || [];
+    renderStats();
+    renderEvents();
+    if (selectedEvent) {
+      const still = events.find(event => event.id === selectedEvent.id);
+      if (still) { selectedEvent = still; await loadTickets(); await loadReviewers(); }
+      else { selectedEvent = null; renderTickets(); renderReviewersEmpty(); }
+    } else {
+      renderTickets();
+      renderReviewersEmpty();
+    }
+    msg("eventMsg", events.length ? "Events loaded. Select an event to view registrations and payments." : "No events yet. Create your first event.", "ok");
+  }
+
+  function renderStats() {
+    $("statEvents").textContent = events.length;
+    $("statPublished").textContent = events.filter(event => event.status === "published").length;
+    $("statTickets").textContent = tickets.length;
+    $("statPending").textContent = tickets.filter(ticket => ticket.payment_status === "pending").length;
+  }
+
+  function renderEvents() {
+    const root = $("eventList");
+    root.textContent = "";
+    if (!events.length) { addText(root, "div", "No events created yet.", "empty"); return; }
+    events.forEach(event => {
+      const card = document.createElement("article");
+      card.className = "event-item" + (selectedEvent?.id === event.id ? " active" : "");
+      const head = document.createElement("div"); head.className = "panel-head";
+      addText(head, "div", event.title, "event-title");
+      const status = addText(head, "span", event.status || "draft", "pill " + (event.status || "draft"));
+      card.appendChild(head);
+      const meta = document.createElement("div"); meta.className = "event-meta";
+      [event.venue || "Venue not set", dateText(event.event_date), money(event.ticket_price), tickets.filter(ticket => ticket.event_id === event.id).length + " registrations"].forEach(value => addText(meta, "span", value));
+      card.appendChild(meta);
+      const actions = document.createElement("div"); actions.className = "actions";
+      const pick = document.createElement("button"); pick.className = "btn"; pick.type = "button"; pick.textContent = "View registrations & payments";
+      pick.onclick = async () => { selectedEvent = event; renderEvents(); await loadTickets(); await loadReviewers(); };
+      actions.appendChild(pick);
+      const edit = document.createElement("button"); edit.className = "btn alt"; edit.type = "button"; edit.textContent = "Edit"; edit.onclick = () => fillForm(event); actions.appendChild(edit);
+      if (event.status !== "published") { const publish = document.createElement("button"); publish.className = "btn gold"; publish.type = "button"; publish.textContent = "Publish"; publish.onclick = () => setEventStatus(event, "published"); actions.appendChild(publish); }
+      if (event.status === "published") { const cancel = document.createElement("button"); cancel.className = "btn danger"; cancel.type = "button"; cancel.textContent = "Cancel event"; cancel.onclick = () => setEventStatus(event, "cancelled"); actions.appendChild(cancel); }
+      if (event.status === "cancelled") { const republish = document.createElement("button"); republish.className = "btn gold"; republish.type = "button"; republish.textContent = "Republish"; republish.onclick = () => setEventStatus(event, "published"); actions.appendChild(republish); }
+      card.appendChild(actions); root.appendChild(card);
+    });
+  }
+
+  function resetForm() {
+    editingId = null; $("eventForm").reset(); $("evPrice").value = "0";
+    $("formHeading").textContent = "Create an event"; $("saveDraft").textContent = "Save as Draft"; $("publishEvent").textContent = "Save & Publish"; msg("eventMsg", "");
+  }
+  function fillForm(event) {
+    editingId = event.id; $("evTitle").value = event.title || ""; $("evDescription").value = event.description || "";
+    $("evVenue").value = event.venue || ""; $("evDate").value = localInput(event.event_date); $("evDeadline").value = localInput(event.registration_deadline);
+    $("evPrice").value = event.ticket_price ?? 0; $("evLimit").value = event.ticket_limit ?? ""; $("evFlyer").value = "";
+    $("formHeading").textContent = "Edit event"; $("saveDraft").textContent = "Update Draft"; $("publishEvent").textContent = "Update & Publish";
+    msg("eventMsg", "Editing: " + event.title, "ok"); $("eventForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function uploadFlyer(file) {
+    if (!file) return null;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Flyer must be JPG, PNG or WebP.");
+    if (file.size > 1024 * 1024) throw new Error("Flyer must not exceed 1 MB.");
+    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = "event-flyers/" + crypto.randomUUID() + "." + ext;
+    const { error } = await sb.storage.from("event-flyers").upload(path, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
+    if (error) throw error;
+    return sb.storage.from("event-flyers").getPublicUrl(path).data.publicUrl;
+  }
+
+  async function saveEvent(status) {
+    const title = $("evTitle").value.trim(), venue = $("evVenue").value.trim(), date = $("evDate").value;
+    const deadline = $("evDeadline").value, price = Number($("evPrice").value), limit = Number($("evLimit").value);
+    if (!title || !venue || !date || !deadline || !Number.isFinite(price) || price < 0 || !Number.isInteger(limit) || limit < 1) {
+      msg("eventMsg", "Complete the required fields. Ticket price must be ₦0 or more and ticket limit must be at least 1.", "err"); return;
+    }
+    if (new Date(deadline) > new Date(date)) { msg("eventMsg", "The registration deadline must be on or before the event date.", "err"); return; }
+    if (new Date(date) <= new Date()) { msg("eventMsg", "Choose a future event date.", "err"); return; }
+    const buttonId = status === "published" ? "publishEvent" : "saveDraft";
+    setBusy(buttonId, true, "Saving…");
+    try {
+      const old = editingId ? events.find(event => event.id === editingId) : null;
+      const flyer = await uploadFlyer($("evFlyer").files[0]);
+      const payload = {
+        title, description: $("evDescription").value.trim(), venue,
+        event_date: new Date(date).toISOString(), registration_deadline: new Date(deadline).toISOString(),
+        ticket_price: price, ticket_limit: limit, status, flyer_url: flyer || old?.flyer_url || null
+      };
+      const result = editingId
+        ? await sb.from("naes_events").update(payload).eq("id", editingId).select().single()
+        : await sb.from("naes_events").insert(payload).select().single();
+      if (result.error) throw result.error;
+      msg("eventMsg", status === "published" ? "Event saved and published. It is now visible to students and guests." : "Event saved as a draft.", "ok");
+      resetForm(); await refreshAll();
+    } catch (error) { msg("eventMsg", safeError(error), "err"); }
+    finally { setBusy(buttonId, false); }
+  }
+
+  async function setEventStatus(event, status) {
+    const prompt = status === "published"
+      ? "Publish " + event.title + "? Students and guests will be able to reserve tickets."
+      : "Cancel " + event.title + "? New ticket reservations will stop.";
+    if (!confirm(prompt)) return;
+    const { error } = await sb.from("naes_events").update({ status }).eq("id", event.id);
+    if (error) { msg("eventMsg", safeError(error), "err"); return; }
+    msg("eventMsg", "Event status updated to " + status + ".", "ok"); await refreshAll();
+  }
+
+  async function loadTickets() {
+    if (!selectedEvent) { $("ticketHeading").textContent = "Ticket registrations"; tickets = []; renderTickets(); return; }
+    $("ticketHeading").textContent = (access.isReviewer && !access.isAdmin ? "Payment receipts · " : "Registrations & payments · ") + selectedEvent.title;
+    msg("ticketMsg", access.isReviewer && !access.isAdmin ? "Loading assigned event payment receipts…" : "Loading registrations for this event…");
+    if (access.isAdmin) {
+      const { data, error } = await sb.from("naes_event_tickets").select("*").eq("event_id", selectedEvent.id).order("created_at", { ascending: false });
+      if (error) { msg("ticketMsg", safeError(error), "err"); return; }
+      tickets = tickets.filter(ticket => ticket.event_id !== selectedEvent.id).concat(data || []);
+    } else {
+      const { data, error } = await sb.rpc("naes_event_payment_queue", { p_event_id: selectedEvent.id });
+      if (error) { msg("ticketMsg", safeError(error), "err"); return; }
+      tickets = asArray(data);
+    }
+    renderTickets();
+    renderStats();
+    msg("ticketMsg", tickets.filter(ticket => ticket.event_id === selectedEvent.id && ticket.payment_status === "pending").length + " payment(s) awaiting review.", "ok");
+  }
+
+  function renderTickets() {
+    const body = $("ticketRows"); body.textContent = "";
+    if (!selectedEvent) {
+      const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = 10; cell.className = "empty"; cell.textContent = "Select an event to view registrations and payments."; return;
+    }
+    const query = $("ticketSearch").value.trim().toLowerCase();
+    const filter = access.isReviewer && !access.isAdmin ? "pending" : $("ticketFilter").value;
+    const list = tickets.filter(ticket => ticket.event_id === selectedEvent.id).filter(ticket => {
+      const status = ticket.checked_in_at ? "checked" : ticket.payment_status;
+      if (filter !== "all" && status !== filter) return false;
+      return !query || [ticket.member_name, ticket.reg_no, ticket.phone, ticket.contact_email, ticket.ticket_code].some(value => safe(value).toLowerCase().includes(query));
+    });
+    if (!list.length) {
+      const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = 10; cell.className = "empty";
+      cell.textContent = access.isReviewer && !access.isAdmin ? "No payment receipts are waiting for your review for this event." : "No tickets match this filter.";
+      return;
+    }
+    list.forEach(ticket => {
+      const row = body.insertRow();
+      const values = [ticket.member_name, ticket.reg_no, ticket.phone, ticket.is_member === false || safe(ticket.reg_no).startsWith("GUEST-") ? "Guest" : "NAES-OAU member", money(ticket.amount), ticket.checked_in_at ? "Checked in" : ticket.payment_status];
+      values.forEach(value => { const cell = row.insertCell(); cell.textContent = safe(value); });
+      const receiptCell = row.insertCell();
+      if (ticket.receipt_path) {
+        const view = document.createElement("button"); view.className = "btn alt"; view.type = "button"; view.textContent = "View receipt";
+        view.onclick = () => viewPaymentReceipt(ticket); receiptCell.appendChild(view);
+      } else receiptCell.textContent = ticket.payment_status === "pending" ? "Not uploaded" : "—";
+      row.insertCell().textContent = ticket.ticket_code || (ticket.payment_status === "pending" ? "Awaiting approval" : "—");
+      row.insertCell().textContent = ticket.checked_in_at ? dateText(ticket.checked_in_at) : "Not checked in";
+      const action = row.insertCell();
+      if (ticket.payment_status === "pending" && ticket.receipt_path) {
+        const approve = document.createElement("button"); approve.className = "btn gold"; approve.type = "button"; approve.textContent = "Approve"; approve.onclick = () => reviewPayment(ticket, true); action.appendChild(approve);
+        const reject = document.createElement("button"); reject.className = "btn danger"; reject.type = "button"; reject.textContent = "Reject"; reject.onclick = () => reviewPayment(ticket, false); action.appendChild(reject);
+      } else if (ticket.payment_status === "pending") action.textContent = "Awaiting receipt";
+      else if (ticket.ticket_code && access.isAdmin) {
+        const copy = document.createElement("button"); copy.className = "btn alt"; copy.type = "button"; copy.textContent = "Copy code";
+        copy.onclick = () => navigator.clipboard?.writeText(ticket.ticket_code).then(() => msg("checkinMsg", "Ticket code copied.", "ok")).catch(() => msg("checkinMsg", "Could not copy code.", "err")); action.appendChild(copy);
+      } else action.textContent = "—";
+    });
+  }
+
+  async function viewPaymentReceipt(ticket) {
+    if (!ticket.receipt_path) { msg("checkinMsg", "No receipt has been uploaded for this ticket.", "err"); return; }
+    const { data, error } = await sb.storage.from("event-payment-proofs").createSignedUrl(ticket.receipt_path, 300);
+    if (error || !data?.signedUrl) { msg("ticketMsg", "Could not open the payment receipt. Confirm the event-specific storage read policy was installed.", "err"); return; }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  }
+
+  async function reviewPayment(ticket, approve) {
+    const action = approve ? "approve" : "reject";
+    const prompt = approve
+      ? "Approve this payment only after confirming that the exact ticket amount has arrived in the NAES-OAU PalmPay account. Continue?"
+      : "Reject this payment receipt? The student will not receive a ticket QR code.";
+    if (!confirm(prompt)) return;
+    const { data, error } = await sb.rpc("naes_event_review_payment", { p_ticket_id: ticket.ticket_id || ticket.id, p_approve: approve });
+    if (error) { msg("ticketMsg", safeError(error), "err"); return; }
+    if (data && data.ok === false) { msg("ticketMsg", data.message || "The payment decision could not be saved.", "err"); return; }
+    msg("ticketMsg", "Ticket payment " + (approve ? "approved" : "rejected") + ".", "ok");
+    await loadTickets();
+    if (access.isAdmin) await refreshAll();
+  }
+
+  async function loadReviewers() {
+    const root = $("assignedReviewers");
+    if (!selectedEvent) { renderReviewersEmpty(); return; }
+    $("assignmentEventHint").textContent = "Selected event: " + selectedEvent.title + ". Appointed executives can view and decide receipts for this event only.";
+    msg("reviewerMsg", "Loading active executive accounts…");
+    const { data, error } = await sb.rpc("naes_event_list_payment_reviewers", { p_event_id: selectedEvent.id });
+    if (error) { msg("reviewerMsg", safeError(error), "err"); return; }
+    const reviewers = asArray(data);
+    const select = $("reviewerSelect");
+    select.textContent = "";
+    select.add(new Option("Select an active executive", ""));
+    reviewers.filter(item => item.active).forEach(item => {
+      const option = new Option(`${item.email || item.role} · ${item.role}`, item.user_id);
+      select.add(option);
+    });
+    $("assignReviewer").disabled = false;
+    root.textContent = "";
+    const assigned = reviewers.filter(item => item.assigned);
+    if (!assigned.length) addText(root, "div", "No reviewer appointed for this event yet.", "empty");
+    assigned.forEach(item => {
+      const line = document.createElement("div"); line.className = "assigned-reviewer";
+      const info = document.createElement("div");
+      addText(info, "strong", item.email || "Executive");
+      addText(info, "small", (item.role || "Executive") + (item.active ? " · Active" : " · Inactive account"));
+      line.appendChild(info);
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "btn danger"; remove.textContent = "Remove appointment";
+      remove.onclick = () => unassignReviewer(item.user_id, item.email || item.role); line.appendChild(remove);
+      root.appendChild(line);
+    });
+    msg("reviewerMsg", "Select an active executive to appoint. Existing appointments are listed below.", "ok");
+  }
+
+  function renderReviewersEmpty() {
+    const root = $("assignedReviewers");
+    if (root) { root.textContent = ""; addText(root, "div", "Select an event to manage its reviewers.", "empty"); }
+    if ($("reviewerSelect")) { $("reviewerSelect").textContent = ""; $("reviewerSelect").add(new Option("Select an active executive", "")); }
+    if ($("assignReviewer")) $("assignReviewer").disabled = true;
+    msg("assignmentEventHint", "Select an event above, then choose an active executive to view and approve that event's payment receipts.");
+  }
+
+  async function assignReviewer() {
+    if (!selectedEvent) { msg("reviewerMsg", "Select an event first.", "err"); return; }
+    const userId = $("reviewerSelect").value;
+    if (!userId) { msg("reviewerMsg", "Choose an active executive to appoint.", "err"); return; }
+    setBusy("assignReviewer", true, "Appointing…");
+    try {
+      const { data, error } = await sb.rpc("naes_event_assign_payment_reviewer", { p_event_id: selectedEvent.id, p_user_id: userId });
+      if (error) throw error;
+      if (data && data.ok === false) throw new Error(data.message || "Appointment failed.");
+      msg("reviewerMsg", "Executive appointed. They can now sign in and review receipts for " + selectedEvent.title + " only.", "ok");
+      await loadReviewers();
+    } catch (error) { msg("reviewerMsg", safeError(error), "err"); }
+    finally { setBusy("assignReviewer", false); }
+  }
+
+  async function unassignReviewer(userId, label) {
+    if (!selectedEvent || !confirm("Remove " + label + " from reviewing " + selectedEvent.title + "?")) return;
+    const { data, error } = await sb.rpc("naes_event_unassign_payment_reviewer", { p_event_id: selectedEvent.id, p_user_id: userId });
+    if (error) { msg("reviewerMsg", safeError(error), "err"); return; }
+    if (data && data.ok === false) { msg("reviewerMsg", data.message || "Could not remove appointment.", "err"); return; }
+    msg("reviewerMsg", "Reviewer appointment removed.", "ok"); await loadReviewers();
+  }
+
+  async function checkIn(code) {
+    code = String(code || "").trim();
+    if (!code) { msg("checkinMsg", "Enter or scan a ticket code first.", "err"); return; }
+    if (!access.isAdmin) { msg("checkinMsg", "Only event administrators can check in tickets.", "err"); return; }
+    setBusy("checkCode", true, "Checking…");
+    try {
+      const { data, error } = await sb.rpc("naes_event_checkin", { p_ticket_code: code });
+      if (error) throw error;
+      msg("checkinMsg", typeof data === "string" ? data : "Ticket checked in successfully.", "ok");
+      $("manualCode").value = "";
+      await loadTickets();
+    } catch (error) { msg("checkinMsg", safeError(error), "err"); }
+    finally { setBusy("checkCode", false); }
+  }
+
+  async function startScanner() {
+    if (!access.isAdmin) return;
+    if (!window.Html5Qrcode) { msg("checkinMsg", "QR scanner library did not load. You can still enter the ticket code manually.", "err"); return; }
+    try {
+      show("qrReader", true); scanner = new Html5Qrcode("qrReader");
+      await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 230, height: 230 } }, async decoded => { await stopScanner(); await checkIn(decoded); }, () => {});
+      scanRunning = true; $("startScan").disabled = true; $("stopScan").disabled = false; msg("checkinMsg", "Camera ready. Point it at a ticket QR code.", "ok");
+    } catch (_) { msg("checkinMsg", "Could not start camera. Allow camera access or enter the ticket code manually.", "err"); show("qrReader", false); }
+  }
+  async function stopScanner() {
+    if (scanner && scanRunning) { try { await scanner.stop(); await scanner.clear(); } catch (_) {} }
+    scanner = null; scanRunning = false; show("qrReader", false);
+    if ($("startScan")) $("startScan").disabled = false;
+    if ($("stopScan")) $("stopScan").disabled = true;
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const { error } = await sb.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value });
+    if (error) { msg("loginMsg", "Email or password is incorrect.", "err"); return; }
+    msg("loginMsg", "Signed in. Checking event access…", "ok");
+    if (await verifyAccess() && access.isAdmin) await refreshAll();
+  });
+  $("signOutDenied").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+  $("saveDraft").addEventListener("click", () => saveEvent("draft"));
+  $("publishEvent").addEventListener("click", () => saveEvent("published"));
+  $("resetForm").addEventListener("click", resetForm);
+  $("refreshEvents").addEventListener("click", refreshAll);
+  $("refreshTickets").addEventListener("click", loadTickets);
+  $("ticketSearch").addEventListener("input", renderTickets);
+  $("ticketFilter").addEventListener("change", renderTickets);
+  $("assignReviewer").addEventListener("click", assignReviewer);
+  $("refreshAssignedEvents").addEventListener("click", refreshAssignedEvents);
+  $("assignedEventSelect").addEventListener("change", async () => {
+    selectedEvent = assignedEvents.find(event => event.id === $("assignedEventSelect").value) || null;
+    await loadTickets();
+  });
+  $("checkCode").addEventListener("click", () => checkIn($("manualCode").value));
+  $("manualCode").addEventListener("keydown", event => { if (event.key === "Enter") checkIn($("manualCode").value); });
+  $("startScan").addEventListener("click", startScanner);
+  $("stopScan").addEventListener("click", stopScanner);
+  window.addEventListener("pagehide", () => { if (scanner && scanRunning) scanner.stop().catch(() => {}); });
+
+  (async () => {
+    try {
+      if (await verifyAccess() && access.isAdmin) await refreshAll();
+    } catch (error) {
+      show("loginPanel", true);
+      msg("loginMsg", safeError(error), "err");
+    }
+  })();
+})();
