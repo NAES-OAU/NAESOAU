@@ -1,6 +1,6 @@
 /* Executives page */
 fillDob($("eMonth"),$("eDay"));
-const ROLES={generals:"The General",pro:"PRO/PLO",special:"Special",treasurer:"Financial Secretary/Treasurer",welfare:"Welfare"};
+const ROLES={generals:"The General",pro:"PRO/PLO",special:"Special",treasurer:"Financial Secretary/Treasurer",welfare:"Welfare",socials:"Director of Socials"};
 let access={role:"",perms:[]},meId="",meEmail="",mfaFactor=null;
 const can=p=>access.perms.includes(p);
 const showEl=(id,on)=>{$(id).style.display=on?"":"none"};
@@ -69,6 +69,7 @@ async function loadAdmin(){
   }
 
   access={role:row.role,perms:row.perms};
+  // These checks do not depend on one another, so run them together.
   const userPromise=sb.auth.getUser();
   const settingsPromise=sb.from("app_settings").select("value").eq("key","session").maybeSingle();
   const regsPromise=can("students_read")?fetchAll("registrations"):Promise.resolve({data:[],error:null});
@@ -98,12 +99,15 @@ async function loadAdmin(){
   pays={};
   allPays.forEach(p=>{if(p.session===session&&!pays[p.reg_no])pays[p.reg_no]=p});
 
+  // Show the dashboard data immediately; image links can finish in the background.
   renderRegs();
   renderSummary();
   if(can("feedback_read"))renderFeedback(fb.data||[]);
   await signUrls();
   renderRegs();
 
+  // These are independent dashboard sections; allow them to finish without
+  // holding up the registrations, payments and summary display.
   Promise.allSettled([execPromise,logPromise,mfaPromise]);
 }
 function renderRegs(){
@@ -297,6 +301,7 @@ $("clean").addEventListener("click",async()=>{
 
 /* ---------- CSV ---------- */
 function download(name,rows){
+  // Stop spreadsheet formulas: text from students that starts with = @ + - is prefixed with '
   const safe=x=>{const t=String(x??"");return /^[=@\t\r]/.test(t)||(/^[+-]/.test(t)&&!/^[+-]?[\d\s()-]+$/.test(t))?"'"+t:t};
   const q=x=>'"'+safe(x).replace(/"/g,'""')+'"';
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download=name;a.click();
@@ -408,3 +413,4 @@ $("logRefresh").addEventListener("click",loadLog);
 
 /* Already signed in on this device? Go straight to the dashboard. */
 (async()=>{try{const {data}=await sb.auth.getSession();if(data.session)afterAuth()}catch(e){}})();
+

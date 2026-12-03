@@ -43,103 +43,6 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
 @media(max-width:950px){.home-footer-inner{grid-template-columns:1fr}.home-footer-inner>small{grid-column:auto}}
 @media(max-width:650px){.home-footer{padding:26px 18px!important}.home-footer-inner nav{gap:12px 16px}}
 </style>
-
-<style id="naes-exco-login-refresh">
-#admin{max-width:1120px;margin-inline:auto}
-.exco-page-heading{margin:26px 0 0;font-size:18px;color:var(--muted)}
-.exco-auth-shell{
-  --exco-purple:#28166f;--exco-gold:#e4b94f;
-  max-width:1020px;margin:30px auto 64px;display:grid;
-  grid-template-columns:1fr .92fr;background:#fff;color:#21194a;
-  border:1px solid #e8e4f1;border-radius:26px;overflow:hidden;
-  box-shadow:0 24px 70px rgba(35,20,95,.13)
-}
-.exco-auth-side{
-  padding:clamp(28px,5vw,56px);
-  background:radial-gradient(circle at 90% 10%,rgba(228,185,79,.25),transparent 32%),
-  linear-gradient(145deg,#28166f,#17103e);color:#fff;
-  display:flex;flex-direction:column;justify-content:space-between;min-height:530px
-}
-.exco-auth-brand{display:flex;align-items:center;gap:13px;color:#fff;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.03em}
-.exco-auth-brand img{width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff;padding:3px}
-.exco-auth-brand small{display:block;font-size:11px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:0}
-.exco-auth-copy{margin:55px 0 35px}
-.exco-auth-tag{display:inline-block;padding:7px 12px;border:1px solid rgba(228,185,79,.5);border-radius:30px;color:#f1ce76;font-size:11px;font-weight:800;letter-spacing:.12em}
-.exco-auth-copy h1{margin:22px 0 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(34px,4vw,48px);line-height:1.12;letter-spacing:-.045em;color:#fff}
-.exco-auth-copy p{max-width:350px;color:rgba(255,255,255,.76);font-size:15px;line-height:1.8}
-.exco-auth-note{padding-top:18px;border-top:1px solid rgba(255,255,255,.17);color:rgba(255,255,255,.65);font-size:12px}
-.exco-auth-main{padding:clamp(28px,5vw,52px);display:flex;flex-direction:column;justify-content:center}
-.exco-auth-eyebrow{color:#8a6b20;font-size:11px;font-weight:800;letter-spacing:.14em}
-.exco-auth-heading h2{margin:9px 0 7px;font-family:'Plus Jakarta Sans',sans-serif;font-size:30px;letter-spacing:-.045em;color:#21194a}
-.exco-auth-heading p{color:#77718d;font-size:14px;margin:0 0 28px}
-.exco-auth-main form{display:grid;gap:18px;padding:0;border:0;background:transparent;box-shadow:none}
-.exco-auth-main label{color:#393252;font-size:13px;font-weight:700;gap:8px}
-.exco-auth-main input{min-height:52px;padding:13px 15px;border:1px solid #e2deed;border-radius:12px;background:#faf9fd;color:#21194a;font-size:15px}
-.exco-auth-main input:focus{outline:none;border-color:#7258c9;box-shadow:0 0 0 4px rgba(114,88,201,.12)}
-.exco-auth-main .exco-signin{min-height:54px;width:100%;margin-top:5px;border:0;border-radius:12px;background:#28166f;color:#fff;font-size:15px;font-weight:800;box-shadow:0 10px 24px rgba(40,22,111,.16);transition:transform .2s,box-shadow .2s}
-.exco-auth-main .exco-signin:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(40,22,111,.22)}
-.exco-signin span{margin-left:8px}
-.exco-auth-security{margin-top:24px;color:#77718d;font-size:12px;line-height:1.8;text-align:center}
-.exco-auth-security span{color:#32815c;font-weight:900}
-#admin #mfaForm,#admin #mfaSetup,#admin #mfaOn,#admin #mfaPanel{display:none!important}
-#execRows tr>*:nth-child(4),#execRows tr>*:nth-child(5){display:none}
-@media(max-width:720px){
-  .exco-auth-shell{grid-template-columns:1fr;margin:18px auto 42px;border-radius:20px}
-  .exco-auth-side{min-height:auto;padding:25px}
-  .exco-auth-copy{margin:30px 0 12px}
-  .exco-auth-copy h1{font-size:34px}
-  .exco-auth-note{display:none}
-  .exco-auth-main{padding:30px 25px}
-}
-@media(prefers-reduced-motion:reduce){.exco-auth-main .exco-signin{transition:none}}
-</style>
-
-
-<style id="naes-exco-dashboard-modern">
-/* Modern executive dashboard — visual-only refresh; keeps existing IDs and actions */
-:root{--dash-ink:#21194a;--dash-muted:#716d82;--dash-purple:#2d1b78;--dash-line:#e9e5f0;--dash-paper:#fff;--dash-bg:#f6f5fa;--dash-gold:#d6a83d}
-body.wide{background:linear-gradient(180deg,#f7f6fb 0%,#f4f2f8 100%);color:var(--dash-ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
-#admin{max-width:1240px!important;width:min(1240px,calc(100% - 40px))!important;margin:28px auto 64px!important}
-#admin .exco-page-heading{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#827d95;margin:0 0 18px}
-#admin #count{display:inline-flex;align-items:center;margin-left:8px;padding:5px 10px;border-radius:30px;background:#ece8fa;color:#38258b;font-size:12px;letter-spacing:0}
-#data{display:block}
-#data>.bar:first-child{display:flex;gap:14px;align-items:center;padding:18px 20px;margin:0 0 18px;background:#fff;border:1px solid var(--dash-line);border-radius:18px;box-shadow:0 8px 28px rgba(38,24,93,.055)}
-#who{color:var(--dash-ink);font-size:14px;line-height:1.6}
-#out{min-width:130px;border:1px solid #e5d6b1!important;border-radius:11px!important;background:#fffaf0!important;color:#8b6413!important;font-weight:800}
-#secStudents>.bar:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-#secStudents>.bar:first-child .btn{width:100%;min-height:46px;border-radius:12px!important;background:linear-gradient(135deg,#302080,#24145f)!important;box-shadow:0 7px 18px rgba(42,25,112,.12);font-size:13px;font-weight:800;transition:transform .18s,box-shadow .18s}
-#secStudents>.bar:first-child .btn:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(42,25,112,.18)}
-#summary{display:block!important;margin:0 0 14px!important;padding:18px 18px 14px!important;background:#fff!important;border:1px solid var(--dash-line)!important;border-radius:18px!important;box-shadow:0 8px 28px rgba(38,24,93,.045);overflow:hidden}
-#summary>b{display:block;margin:0 0 12px;color:var(--dash-ink);font-size:17px;font-weight:800;letter-spacing:-.025em}
-#summary .scroll{border:0;border-radius:0;overflow-x:auto}
-#summary table{width:100%;min-width:690px;border-collapse:collapse;font-size:12px}
-#summary th{padding:11px 10px;background:#faf9fd;color:#625c78;font-size:11px;font-weight:800;text-align:left;white-space:nowrap;border-bottom:1px solid var(--dash-line)}
-#summary td{padding:12px 10px;border-bottom:1px solid #eeeaf4;color:#413b5c;white-space:nowrap}
-#summary tr:last-child td{font-weight:800;color:#28166f;border-bottom:0}
-#secStudents>.bar:nth-of-type(3){display:grid;grid-template-columns:minmax(230px,1.8fr) repeat(3,minmax(140px,1fr));gap:10px;padding:0;margin:0 0 14px}
-#secStudents input,#secStudents select,#secFeedback select,#secExec input,#secExec select{min-height:46px;padding:11px 13px;border:1px solid #e2deeb;border-radius:11px;background:#fff;color:#29224e;font:500 13px 'Plus Jakarta Sans',sans-serif;box-shadow:0 2px 6px rgba(38,24,93,.025)}
-#secStudents input:focus,#secStudents select:focus,#secFeedback select:focus,#secExec input:focus,#secExec select:focus{outline:0;border-color:#8875cf;box-shadow:0 0 0 4px rgba(104,81,185,.10)}
-#secStudents>.scroll,#secFeedback>.scroll,#secExec>.scroll{overflow:auto;background:#fff;border:1px solid var(--dash-line);border-radius:16px;box-shadow:0 8px 28px rgba(38,24,93,.045)}
-#secStudents table,#secFeedback table,#secExec table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
-#secStudents thead th,#secFeedback thead th,#secExec thead th{position:sticky;top:0;z-index:2;padding:14px 12px;background:#f8f7fc;color:#5e5874;font-size:11px;font-weight:800;letter-spacing:.015em;text-align:left;white-space:nowrap;border-bottom:1px solid var(--dash-line)}
-#secStudents tbody td,#secFeedback tbody td,#secExec tbody td{padding:12px;border-bottom:1px solid #f0edf5;color:#413b5c;vertical-align:middle}
-#secStudents tbody tr:hover,#secFeedback tbody tr:hover,#secExec tbody tr:hover{background:#fbfaff}
-#secStudents tbody tr:last-child td,#secFeedback tbody tr:last-child td,#secExec tbody tr:last-child td{border-bottom:0}
-#secStudents tbody img{width:40px!important;height:40px!important;object-fit:cover;border-radius:12px!important;border:2px solid #eeeaf7}
-#secStudents td .btn,#secFeedback td .btn,#secExec td .btn{margin:3px 4px 3px 0;border-radius:9px!important;font-size:11px!important}
-#secFeedback,#secExec,#secStudents{margin-top:14px}
-#secFeedback h2,#secExec h2{font-size:17px!important;font-weight:800;color:var(--dash-ink);margin:20px 0 12px}
-#secExec form{display:grid;grid-template-columns:1.5fr 1fr auto;gap:12px;align-items:end;padding:18px;background:#fff;border:1px solid var(--dash-line);border-radius:16px}
-#secExec form p{grid-column:1/-1;margin:0;color:var(--dash-muted);font-size:12px;line-height:1.6}
-#secExec form label{margin:0;font-size:12px;font-weight:700;color:#514a69}
-#secExec form .btn{min-height:45px;border-radius:10px!important}
-#secStudents #ef{padding:18px;background:#fff;border:1px solid var(--dash-line);border-radius:16px}
-#secStudents #ef>b{display:block;margin-bottom:12px}
-#dmsg:empty{display:none}
-@media(max-width:800px){#secStudents>.bar:nth-of-type(3){grid-template-columns:1fr 1fr}#secStudents>.bar:nth-of-type(3) input{grid-column:1/-1}#secExec form{grid-template-columns:1fr 1fr}#secExec form p{grid-column:1/-1}#secExec form button{grid-column:1/-1}}
-@media(max-width:560px){#admin{width:calc(100% - 24px)!important;margin:18px auto 42px!important}#data>.bar:first-child{padding:14px;align-items:flex-start;flex-direction:column}#who{width:100%}#out{width:100%}#secStudents>.bar:first-child{grid-template-columns:1fr}#secStudents>.bar:first-child .btn{min-height:44px}#summary{padding:14px 12px 10px!important}#summary>b{font-size:15px}#secStudents>.bar:nth-of-type(3){grid-template-columns:1fr}#secStudents>.bar:nth-of-type(3) input{grid-column:auto}#secExec form{grid-template-columns:1fr}#secExec form p,#secExec form button{grid-column:auto}#secStudents thead th,#secStudents tbody td{padding:11px 10px}}
-</style>
-
 </head>
 <body class="wide">
 <header>
@@ -163,58 +66,23 @@ body.wide{background:linear-gradient(180deg,#f7f6fb 0%,#f4f2f8 100%);color:var(-
   <a href="receipt.html">Receipt</a>
   <a href="speak.html">Speak Up</a>
   <a href="about.html">About</a>
-  <a href="event-admin.html">
-  <span class="nav-icon">🎟</span>
-  Event Management
-</a>
   <div class="drawer-foot" id="menuWho"></div>
 </nav>
 <main class="wrap">
   <section id="admin">
-    <h2 class="exco-page-heading">Executives <span id="count"></span></h2>
-
-    <section class="exco-auth-shell" aria-label="Executive sign in">
-      <div class="exco-auth-side">
-        <a class="exco-auth-brand" href="index.html">
-          <img src="logo.png" alt="NAES-OAU logo">
-          <span>NAES-OAU<small>Entrepreneurship Students · Ile-Ife</small></span>
-        </a>
-        <div class="exco-auth-copy">
-          <span class="exco-auth-tag">OFFICIAL EXCO PORTAL</span>
-          <h1>Leadership.<br>Service.<br>Excellence.</h1>
-          <p>Welcome to the NAES-OAU Executive Portal. Sign in to manage association activities, support students and carry out your responsibilities.</p>
-        </div>
-        <div class="exco-auth-note">National Association of Entrepreneurship Students · Obafemi Awolowo University</div>
-      </div>
-
-      <div class="exco-auth-main">
-        <div class="exco-auth-heading">
-          <span class="exco-auth-eyebrow">EXECUTIVE ACCESS</span>
-          <h2>Welcome back</h2>
-          <p>Sign in with your authorised executive account.</p>
-        </div>
-
-        <form id="login" novalidate>
-          <label>Email Address
-            <input id="aEmail" type="email" autocomplete="username" placeholder="Enter your executive email" required>
-          </label>
-          <label>Password
-            <input id="aPass" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          </label>
-          <button class="btn exco-signin" type="submit">Sign in to dashboard <span aria-hidden="true">→</span></button>
-          <div class="msg" id="amsg" role="status"></div>
-        </form>
-
-        <form id="mfaForm" style="display:none" novalidate>
-          <p class="hint">Authenticator verification is not used on this login.</p>
-          <label>Code<input id="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-          <button class="btn" type="submit">Verify</button>
-          <div class="msg" id="mmsg" role="status"></div>
-        </form>
-
-        <div class="exco-auth-security"><span aria-hidden="true">●</span> Protected executive access<br>Authorised NAES-OAU executives only.</div>
-      </div>
-    </section>
+    <h2>Executives <span id="count"></span></h2>
+    <form id="login" novalidate>
+      <label>Email<input id="aEmail" type="email" autocomplete="username"></label>
+      <label>Password<input id="aPass" type="password" autocomplete="current-password"></label>
+      <button class="btn" type="submit">Sign In</button>
+      <div class="msg" id="amsg" role="status"></div>
+    </form>
+    <form id="mfaForm" style="display:none" novalidate>
+      <p class="hint">Enter the 6-digit code from your authenticator app.</p>
+      <label>Code<input id="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+      <button class="btn" type="submit">Verify</button>
+      <div class="msg" id="mmsg" role="status"></div>
+    </form>
     <div id="data" style="display:none">
       <div class="bar" style="align-items:center">
         <span id="who" style="flex:2 1 260px;font-weight:600"></span>
@@ -270,7 +138,7 @@ body.wide{background:linear-gradient(180deg,#f7f6fb 0%,#f4f2f8 100%);color:var(-
         <form id="execAdd" novalidate>
           <p class="hint">First create the person's login in Supabase under Authentication, then Users, then Add user (tick Auto Confirm User). Then add their email here and choose a role.</p>
           <label>Email of the Account<input id="xEmail" type="email" autocomplete="off"></label>
-          <label>Role<select id="xRole"><option value="generals">The General</option><option value="pro">PRO/PLO</option><option value="special">Special</option><option value="treasurer">Financial Secretary/Treasurer</option><option value="welfare">Welfare</option></select></label>
+          <label>Role<select id="xRole"><option value="generals">The General</option><option value="pro">PRO/PLO</option><option value="special">Special</option><option value="treasurer">Financial Secretary/Treasurer</option><option value="welfare">Welfare</option><option value="socials">Director of Socials</option></select></label>
           <button class="btn" type="submit">Add Executive</button>
         </form>
         <div class="msg" id="xmsg" role="status" style="margin-top:12px"></div>
@@ -291,6 +159,5 @@ body.wide{background:linear-gradient(180deg,#f7f6fb 0%,#f4f2f8 100%);color:var(-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script src="common.js"></script>
 <script src="admin.js"></script>
-<script src="admin-tabs.js"></script>
 <script src="menu.js"></script>
 </body></html>
