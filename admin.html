@@ -54,6 +54,29 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
 @media(max-width:850px){.admin-workspace{grid-template-columns:1fr}.admin-rail{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.rail-label,.rail-note{grid-column:1/-1}.rail-link{margin:0}.admin-shell{padding-top:18px}}
 @media(max-width:520px){.admin-rail{grid-template-columns:1fr 1fr;padding:9px}.rail-link{padding:9px 7px;gap:8px}.rail-link>span:first-child{width:30px;height:30px}.rail-link b{font-size:11px}.rail-link small{font-size:9px}.login-card{margin:20px auto 45px;border-radius:19px}.login-foot{font-size:9px}}
 body[data-theme="dark"] .login-card,body[data-theme="dark"] .admin-rail,body[data-theme="dark"] .admin-content>div[id^="sec"]{background:#201d30;border-color:#39334c}body[data-theme="dark"] .admin-intro h1,body[data-theme="dark"] .login-copy h2,body[data-theme="dark"] .rail-link b{color:#eee9fb}body[data-theme="dark"] .login-card label{color:#e2ddef}body[data-theme="dark"] .login-card input{background:#292538;color:#fff;border-color:#514967}body[data-theme="dark"] .rail-link{color:#ddd6ed}body[data-theme="dark"] .rail-link:hover,body[data-theme="dark"] .rail-link.active{background:#302a43}body[data-theme="dark"] .rail-link>span:first-child{background:#39304e;color:#ead9a7}
+
+/* Executive workspace colour system */
+:root{--adm-ink:#20283a;--adm-muted:#687386;--adm-line:#e2e7ef;--adm-purple:#34435c;--adm-gold:#b28b4b;--adm-page:#f4f6f9;--adm-surface:#fff;--adm-soft:#edf1f6}
+body{background:var(--adm-page);color:var(--adm-ink)}
+header{box-shadow:0 2px 12px rgba(28,39,56,.045)}
+.admin-intro h1,.admin-content h2{color:var(--adm-ink)}.admin-kicker{color:#9a7844}
+.login-card{background:var(--adm-surface);box-shadow:0 12px 36px rgba(28,39,56,.07)}
+.login-mark{background:#eef1f5;color:#34435c}.login-mark span{color:var(--adm-gold)}.login-submit{background:#34435c!important}
+.admin-rail,.admin-content>div[id^="sec"]{background:var(--adm-surface)}.rail-link>span:first-child{background:#edf1f6;color:#43516a}.rail-link.active>span:first-child{background:#34435c}.rail-link:hover,.rail-link.active{background:#f0f3f7}
+.theme-switch{display:flex;align-items:center;gap:3px;flex:none;padding:4px;border:1px solid var(--line,#e2e7ef);border-radius:999px;background:var(--surface,#fff)}
+.theme-switch button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--muted,#687386);font:700 11px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:#34435c;color:#fff}.theme-switch button .theme-icon{font-size:14px;line-height:1}
+@media(max-width:480px){.theme-switch button{width:34px;padding:0;font-size:0}.theme-switch button .theme-icon{font-size:15px}header{gap:7px!important}}
+body[data-theme="dark"]{--adm-ink:#e7ebf2;--adm-muted:#aab3c2;--adm-line:#343d4c;--adm-page:#151a23;--adm-surface:#202734;--adm-soft:#293344;background:#151a23;color:#e7ebf2}
+body[data-theme="dark"] header{background:#1b2230!important;border-color:#343d4c!important}body[data-theme="dark"] header .brand{color:#edf1f7!important}body[data-theme="dark"] header .brand small{color:#aab3c2!important}
+body[data-theme="dark"] header .menu-btn{background:#252e3d!important;border-color:#3b4658!important}body[data-theme="dark"] header .menu-btn span{background:#edf1f7!important}
+body[data-theme="dark"] .theme-switch{background:#252e3d;border-color:#3b4658}body[data-theme="dark"] .theme-switch button{color:#c0c9d7}body[data-theme="dark"] .theme-switch button[aria-pressed="true"]{background:#d5b77c;color:#20283a}
+body[data-theme="dark"] .admin-intro h1,body[data-theme="dark"] .admin-content h2,body[data-theme="dark"] .login-copy h2{color:#edf1f7}body[data-theme="dark"] .admin-intro p,body[data-theme="dark"] .login-copy p{color:#aab3c2}
+body[data-theme="dark"] .login-card,body[data-theme="dark"] .admin-rail,body[data-theme="dark"] .admin-content>div[id^="sec"]{background:#202734;border-color:#343d4c}
+body[data-theme="dark"] .login-mark{background:#2c3748;color:#e7ebf2}body[data-theme="dark"] .login-card label,body[data-theme="dark"] .rail-link b{color:#e7ebf2}
+body[data-theme="dark"] .login-card input,body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{background:#18202c!important;color:#edf1f7!important;border-color:#465266!important}
+body[data-theme="dark"] .rail-link{color:#c0c9d7}body[data-theme="dark"] .rail-link small,body[data-theme="dark"] .rail-note{color:#9aa6b7}body[data-theme="dark"] .rail-link:hover,body[data-theme="dark"] .rail-link.active{background:#2b3545}body[data-theme="dark"] .rail-link>span:first-child{background:#303b4d;color:#d5b77c}
+body[data-theme="dark"] .scroll{border-color:#343d4c}body[data-theme="dark"] table{color:#e7ebf2}body[data-theme="dark"] th{background:#293344;color:#e7ebf2}body[data-theme="dark"] td,body[data-theme="dark"] th{border-color:#343d4c}body[data-theme="dark"] tr:nth-child(even){background:#242e3c}body[data-theme="dark"] .feat{background:#263142;border-color:#3b4658}body[data-theme="dark"] .hint,body[data-theme="dark"] .msg{color:#b5bfce}body[data-theme="dark"] .home-footer{background:#10151d}
 </style>
 
 </head>
@@ -68,6 +91,10 @@ body[data-theme="dark"] .login-card,body[data-theme="dark"] .admin-rail,body[dat
     <a class="btn signin" href="admin.html">Sign in</a>
   </nav>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  <div class="theme-switch" role="group" aria-label="Colour theme">
+    <button type="button" id="dayTheme" aria-pressed="true" title="Day mode"><span class="theme-icon" aria-hidden="true">☀</span><span>Day</span></button>
+    <button type="button" id="nightTheme" aria-pressed="false" title="Night mode"><span class="theme-icon" aria-hidden="true">☾</span><span>Night</span></button>
+  </div>
 </header>
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="menu" aria-label="Pages">
@@ -188,6 +215,13 @@ body[data-theme="dark"] .login-card,body[data-theme="dark"] .admin-rail,body[dat
     <small>© NAES-OAU. All rights reserved.</small>
   </div>
 </footer>
+<script>
+(function(){
+ const day=document.getElementById("dayTheme"),night=document.getElementById("nightTheme");
+ function setTheme(mode){const dark=mode==="dark";document.body.dataset.theme=dark?"dark":"light";day.setAttribute("aria-pressed",String(!dark));night.setAttribute("aria-pressed",String(dark));document.querySelector('meta[name="theme-color"]').content=dark?"#1b2230":"#ffffff";try{localStorage.setItem("naes-exco-theme",dark?"dark":"light")}catch(e){}}
+ let saved="light";try{saved=localStorage.getItem("naes-exco-theme")||"light"}catch(e){}setTheme(saved);day.addEventListener("click",()=>setTheme("light"));night.addEventListener("click",()=>setTheme("dark"));
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script src="common.js"></script>
 <script src="admin.js"></script>
