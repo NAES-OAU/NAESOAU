@@ -200,7 +200,7 @@
         $("paymentBox").style.display = "block";
         showMessage(
           "registerMessage",
-          "Your ticket reservation has been created. Submit your payment reference below. Your ticket will be issued after an executive approves the payment.",
+          "Your ticket reservation has been created. Transfer the ticket amount to the PalmPay account and upload your receipt below. Your ticket will be issued after an executive approves the payment.",
           "ok"
         );
         $("paymentBox").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -243,45 +243,70 @@
     }
   }
 
-  async function submitPaymentReference(event) {
+  async function submitPaymentReceipt(event) {
     event.preventDefault();
 
     const ticketId = $("paymentTicketId").value;
     const regNo = normalizeReg($("memberRegNo").value);
     const phone = $("memberPhone").value.trim();
-    const reference = $("paymentReference").value.trim();
+    const fileInput = $("paymentReceipt");
+    const file = fileInput?.files?.[0];
 
     if (!ticketId) {
-      showMessage(
-        "paymentMessage",
-        "The ticket reservation ID was not returned. Retrieve your ticket details or register again before submitting a reference.",
-        "err"
-      );
+      showMessage("paymentMessage", "The ticket reservation ID was not returned. Please complete ticket registration again.", "err");
+      return;
+    }
+    if (!file) {
+      showMessage("paymentMessage", "Please select your payment receipt.", "err");
       return;
     }
 
-    if (!reference) {
-      showMessage("paymentMessage", "Enter your payment reference.", "err");
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+    if (!allowedTypes.includes(file.type)) {
+      showMessage("paymentMessage", "Unsupported file type. Upload a JPG, PNG, WebP or PDF receipt.", "err");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showMessage("paymentMessage", "The receipt is larger than 2 MB. Please choose a smaller file.", "err");
       return;
     }
 
-    setBusy("submitPaymentBtn", true, "Submitting...", "Submit Payment Reference");
-    showMessage("paymentMessage", "Submitting your payment reference...");
+    const safeName = file.name.normalize("NFKD")
+      .replace(/[^a-zA-Z0-9._-]/g, "_")
+      .replace(/_+/g, "_")
+      .slice(-100);
+    const filePath = `${ticketId}/${Date.now()}-${safeName}`;
+
+    setBusy("submitPaymentBtn", true, "Uploading receipt...", "Upload Payment Receipt");
+    showMessage("paymentMessage", "Uploading your receipt securely. Please wait...");
 
     try {
-      const { data, error } = await sb.rpc("naes_event_submit_payment", {
+      const { error: uploadError } = await sb.storage
+        .from("event-payment-proofs")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { error: attachError } = await sb.rpc("naes_event_attach_receipt", {
         p_ticket_id: ticketId,
         p_reg_no: regNo,
         p_phone: phone,
-        p_reference: reference
+        p_receipt_path: filePath
       });
 
-      if (error) throw error;
+      if (attachError) {
+        await sb.storage.from("event-payment-proofs").remove([filePath]);
+        throw attachError;
+      }
 
-      $("paymentReference").value = "";
+      fileInput.value = "";
       showMessage(
         "paymentMessage",
-        "Payment reference submitted successfully. Your ticket is pending executive confirmation. You can retrieve your ticket status below.",
+        "Your payment receipt has been submitted successfully. An authorised executive will verify the payment. Your QR ticket will appear after approval.",
         "ok"
       );
 
@@ -289,14 +314,14 @@
       $("retrievePhone").value = phone;
       await retrieveTickets(null, regNo, phone);
     } catch (error) {
-      console.error("Event payment reference submission failed:", error);
+      console.error("Event payment receipt submission failed:", error);
       showMessage(
         "paymentMessage",
-        "We could not submit that payment reference. Check the details and try again.",
+        "We could not upload or attach your receipt. Check the file and your connection, then try again. If the problem continues, contact an NAES-OAU executive.",
         "err"
       );
     } finally {
-      setBusy("submitPaymentBtn", false, "", "Submit Payment Reference");
+      setBusy("submitPaymentBtn", false, "", "Upload Payment Receipt");
     }
   }
 
@@ -409,7 +434,7 @@
     }
 
     $("eventRegisterForm").addEventListener("submit", registerForEvent);
-    $("eventPaymentForm").addEventListener("submit", submitPaymentReference);
+    $("eventPaymentForm").addEventListener("submit", submitPaymentReceipt);
     $("retrieveTicketsForm").addEventListener("submit", retrieveTickets);
 
     loadEvents();

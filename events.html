@@ -107,13 +107,19 @@
     <div id="registerMessage" class="event-message" role="status" aria-live="polite"></div>
 
     <div class="payment-box" id="paymentBox">
-      <h3>Submit Your Event Payment Reference</h3>
-      <p>Make payment using the instructions provided by the event organisers. Enter your transaction reference below. Your ticket will remain pending until an executive confirms your payment.</p>
+      <h3>Pay for Your Event Ticket</h3>
+      <p>Transfer the exact ticket amount to the PalmPay account below. After payment, upload your receipt for executive verification. Your ticket and QR code will be issued only after payment is confirmed.</p>
+      <div class="payment-account" style="padding:16px;margin:14px 0;border:1px solid var(--line,#e7e3f1);border-radius:14px;background:var(--surface,#fff)">
+        <p><strong>Bank:</strong> PalmPay</p>
+        <p><strong>Account name:</strong> Sofiat Abdulamid Oluwafunmilayo</p>
+        <p><strong>Account number:</strong> <span id="eventPalmPayAccount">7048294306</span></p>
+      </div>
       <form id="eventPaymentForm" class="ticket-form">
         <input type="hidden" id="paymentTicketId">
-        <label for="paymentReference">Payment Reference / Transaction ID</label>
-        <input id="paymentReference" required maxlength="160" placeholder="Enter your payment reference">
-        <button class="events-button" id="submitPaymentBtn" type="submit">Submit Payment Reference</button>
+        <label for="paymentReceipt">Upload payment receipt</label>
+        <input id="paymentReceipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
+        <small>Accepted formats: JPG, PNG, WebP or PDF. Maximum file size: 2 MB.</small>
+        <button class="events-button" id="submitPaymentBtn" type="submit">Upload Payment Receipt</button>
       </form>
       <div id="paymentMessage" class="event-message" role="status" aria-live="polite"></div>
     </div>
