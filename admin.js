@@ -28,7 +28,7 @@ async function fetchAll(table){
   return {data:out,error:null};
 }
 async function signAll(bucket,paths){
-  const out=[];
+  const out=[];paths=[...new Set(paths.filter(Boolean))];
   for(let i=0;i<paths.length;i+=500){
     const r=await sb.storage.from(bucket).createSignedUrls(paths.slice(i,i+500),3600);
     out.push(...(r.data||[]));
@@ -37,9 +37,10 @@ async function signAll(bucket,paths){
 }
 async function signUrls(){
   pu={};ru={};
-  const pp=await signAll("photos",regs.filter(r=>!r.photo_data).map(r=>r.photo_path));
-  const rr=await signAll("receipts",allPays.map(p=>p.receipt_path).filter(Boolean));
-  pp.forEach(u=>pu[u.path]=u.signedUrl);rr.forEach(u=>ru[u.path]=u.signedUrl);
+  const photoPaths=regs.filter(r=>!r.photo_data&&r.photo_path).map(r=>r.photo_path);
+  const receiptPaths=allPays.map(p=>p.receipt_path).filter(Boolean);
+  const [pp,rr]=await Promise.all([signAll("photos",photoPaths),signAll("receipts",receiptPaths)]);
+  pp.forEach(u=>{if(u.signedUrl)pu[u.path]=u.signedUrl});rr.forEach(u=>{if(u.signedUrl)ru[u.path]=u.signedUrl});
 }
 async function openFull(path){
   const {data,error}=await sb.storage.from("photos").createSignedUrl(path,300);
@@ -53,6 +54,41 @@ function findDups(){
   regs.forEach(r=>{const p=last10(r.phone),n=nameKey(r.full_name);if(p.length>=10)(byPhone[p]=byPhone[p]||[]).push(r.id);if(n)(byName[n]=byName[n]||[]).push(r.id)});
   [byPhone,byName].forEach(m=>Object.values(m).forEach(g=>{if(g.length>1)g.forEach(id=>dup.add(id))}));
   return dup;
+}
+let activeSection="students";
+let loadedSections=new Set();
+const SECTION_IDS={students:"secStudents",feedback:"secFeedback",exec:"secExec",settings:"secSettings"};
+const SECTION_PERMS={students:"students_read",feedback:"feedback_read",exec:"admins",settings:"settings"};
+function activateSection(key,force=false){
+  const id=SECTION_IDS[key];if(!id)return;
+  if(!can(SECTION_PERMS[key]))return;
+  activeSection=key;
+  Object.entries(SECTION_IDS).forEach(([k,sid])=>showEl(sid,k===key));
+  document.querySelectorAll(".rail-link[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===key));
+  if(!force&&loadedSections.has(key))return;
+  loadedSections.add(key);
+  loadSection(key);
+}
+async function loadSection(key){
+  try{
+    if(key==="students"){
+      say("dmsg","Loading membership and dues records…","ok");
+      const jobs=[];
+      if(can("students_read"))jobs.push(fetchAll("registrations"));else jobs.push(Promise.resolve({data:[],error:null}));
+      if(can("payments_read"))jobs.push(fetchAll("payments"));else jobs.push(Promise.resolve({data:[],error:null}));
+      const [a,b]=await Promise.all(jobs);
+      if(a.error||b.error)throw (a.error||b.error);
+      regs=a.data||[];allPays=b.data||[];pays={};
+      allPays.forEach(p=>{if(p.session===session&&!pays[p.reg_no])pays[p.reg_no]=p});
+      await signUrls();renderRegs();renderSummary();say("dmsg","Membership and dues records are ready.","ok");
+    }else if(key==="feedback"){
+      say("dmsg","Loading Speak Up messages…","ok");
+      const fb=await fetchAll("feedback");if(fb.error)throw fb.error;renderFeedback(fb.data||[]);say("dmsg","Speak Up messages are ready.","ok");
+    }else if(key==="exec"){
+      say("dmsg","Loading executive accounts and activity…","ok");
+      await Promise.all([loadExecs(),loadLog()]);say("dmsg","Executive administration is ready.","ok");
+    }
+  }catch(err){console.error("Dashboard category load failed",key,err);say("dmsg","This category could not be loaded. Use its refresh action or try again.","err");loadedSections.delete(key)}
 }
 async function loadAdmin(){
   access={role:"",perms:[]};
@@ -68,24 +104,21 @@ async function loadAdmin(){
   try{const u=await sb.auth.getUser();meId=u.data&&u.data.user?u.data.user.id:"";meEmail=u.data&&u.data.user?u.data.user.email:""}catch(e){}
   $("who").textContent=(meEmail||"Signed in")+" · "+(ROLES[access.role]||access.role);
   showEl("login",false);showEl("mfaForm",false);showEl("data",true);
-  showEl("secSettings",can("settings"));showEl("secStudents",can("students_read"));
-  showEl("secFeedback",can("feedback_read"));showEl("secExec",can("admins"));
-  showEl("eventReviewLink",can("admins")||can("event_payments_review"));
+  showEl("navStudents",can("students_read"));showEl("navFeedback",can("feedback_read"));showEl("navExec",can("admins"));showEl("navSettings",can("settings"));
+  showEl("navEvents",can("admins")||can("event_payments_review"));
+  showEl("secSettings",false);showEl("secStudents",false);showEl("secFeedback",false);showEl("secExec",false);
   showEl("csvPay",can("payments_read"));
-  const s=await sb.from("app_settings").select("value").eq("key","session").maybeSingle();
+  const s=can("settings")?await sb.from("app_settings").select("value").eq("key","session").maybeSingle():{data:null};
   if(s.data)session=s.data.value;
   $("sessInput").value=session;
-  regs=[];allPays=[];pays={};
-  if(can("students_read")){const a=await fetchAll("registrations");if(a.error){say("dmsg","Could not load registrations.","err");return}regs=a.data}
-  if(can("payments_read")){const b=await fetchAll("payments");if(b.error){say("dmsg","Could not load payments.","err");return}allPays=b.data||[]}
-  allPays.forEach(p=>{if(p.session===session&&!pays[p.reg_no])pays[p.reg_no]=p});
-  await signUrls();
-  renderRegs();renderSummary();
-  if(can("feedback_read")){const fb=await fetchAll("feedback");renderFeedback(fb.data||[])}
-  if(can("admins")){loadExecs();loadLog()}
+  regs=[];allPays=[];pays={};pu={};ru={};loadedSections=new Set();
+  const preferred=can(SECTION_PERMS[activeSection])?activeSection:["students","feedback","exec","settings"].find(k=>can(SECTION_PERMS[k]));
+  if(preferred)activateSection(preferred,true);
   refreshMfaUi();
   if(!access.perms.length)say("dmsg","You are signed in but have no access yet. Ask a Super Admin to check your role.","err");
 }
+document.querySelectorAll(".rail-link[data-section]").forEach(b=>b.addEventListener("click",()=>activateSection(b.dataset.section)));
+
 function renderRegs(){
   const q=$("q").value.trim().toUpperCase(),lv=$("fLevel").value,du=$("fDues").value,dp=$("fDup").value,dups=findDups();
   const paid=regs.filter(r=>statusOf(r)==="Paid").length,pend=regs.filter(r=>statusOf(r)==="Pending").length;
@@ -224,7 +257,7 @@ async function deleteFeedback(id){
 }
 $("fbFilter").addEventListener("change",()=>renderFeedback());
 
-$("login").addEventListener("submit",async e=>{
+$("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const {error}=await sb.auth.signInWithPassword({email:$("aEmail").value.trim(),password:$("aPass").value});
   if(error){say("amsg","Wrong email or password.","err");return}

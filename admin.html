@@ -43,6 +43,19 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
 @media(max-width:950px){.home-footer-inner{grid-template-columns:1fr}.home-footer-inner>small{grid-column:auto}}
 @media(max-width:650px){.home-footer{padding:26px 18px!important}.home-footer-inner nav{gap:12px 16px}}
 </style>
+
+<style id="admin-modern-ui">
+:root{--adm-ink:#21194a;--adm-muted:#777287;--adm-line:#e9e5f1;--adm-purple:#342477;--adm-gold:#c99d43}
+.admin-shell{max-width:1500px;margin:0 auto;padding:clamp(18px,3vw,38px) 0 52px}
+.admin-intro{margin-bottom:24px}.admin-kicker{display:inline-block;color:#9a762c;font-size:10px;font-weight:800;letter-spacing:.16em}.admin-intro h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0;color:var(--adm-ink);letter-spacing:-.04em}.admin-intro p{color:var(--adm-muted);margin:0;max-width:650px}
+.login-card{max-width:510px;margin:30px auto 70px;padding:clamp(24px,4vw,42px);border:1px solid var(--adm-line);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#fbfaff 100%);box-shadow:0 22px 65px rgba(38,25,89,.10)}
+.login-mark{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:12px;background:#f2eefb;color:var(--adm-purple);font-size:13px;font-weight:900;letter-spacing:.06em}.login-mark span{color:var(--adm-gold)}.login-copy{margin:22px 0}.login-copy h2{font-size:28px;margin:7px 0;color:var(--adm-ink);letter-spacing:-.035em}.login-copy p{margin:0;color:var(--adm-muted);font-size:13px}.login-card form{display:grid;gap:9px}.login-card label{font-size:12px;font-weight:750;color:#39334f;margin-top:7px}.login-card input{width:100%;min-height:48px;border:1px solid #ded9eb;border-radius:12px;padding:12px 14px;background:#fff}.login-card input:focus{outline:3px solid rgba(84,61,161,.13);border-color:#7965bd}.login-submit{width:100%;min-height:49px;margin-top:12px;display:flex;justify-content:center;gap:12px;border-radius:12px!important;background:#30216f!important;color:white!important;font-weight:800}.login-foot{display:flex;justify-content:space-between;gap:10px;color:#898498;font-size:10px;margin-top:9px}.login-foot i{display:inline-block;width:7px;height:7px;background:#3baf78;border-radius:50%;margin-right:5px}
+.admin-workspace{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}.admin-rail{position:sticky;top:88px;padding:14px;border:1px solid var(--adm-line);border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(38,25,89,.045)}.rail-label{font-size:10px;font-weight:850;letter-spacing:.15em;color:#9a93aa;padding:8px 10px 12px}.rail-link{display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;margin:3px 0;border:0;border-radius:12px;background:transparent;text-align:left;color:#514b66;text-decoration:none;cursor:pointer}.rail-link>span:first-child{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#f2eff9;color:#4a388b;font-size:16px;flex:none}.rail-link b{display:block;font-size:12px;color:#302a49}.rail-link small{display:block;font-size:10px;color:#918ba0;margin-top:3px}.rail-link:hover,.rail-link.active{background:#f5f2fc}.rail-link.active>span:first-child{background:#342477;color:#fff}.rail-note{border-top:1px solid var(--adm-line);margin:12px 5px 2px;padding:13px 5px 2px;color:#9993a6;font-size:10px;line-height:1.55}.admin-content{min-width:0}.admin-content>div[id^="sec"]{padding:clamp(16px,2.5vw,25px);border:1px solid var(--adm-line);border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(38,25,89,.04)}.admin-content h2{color:var(--adm-ink)}
+@media(max-width:850px){.admin-workspace{grid-template-columns:1fr}.admin-rail{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.rail-label,.rail-note{grid-column:1/-1}.rail-link{margin:0}.admin-shell{padding-top:18px}}
+@media(max-width:520px){.admin-rail{grid-template-columns:1fr 1fr;padding:9px}.rail-link{padding:9px 7px;gap:8px}.rail-link>span:first-child{width:30px;height:30px}.rail-link b{font-size:11px}.rail-link small{font-size:9px}.login-card{margin:20px auto 45px;border-radius:19px}.login-foot{font-size:9px}}
+body[data-theme="dark"] .login-card,body[data-theme="dark"] .admin-rail,body[data-theme="dark"] .admin-content>div[id^="sec"]{background:#201d30;border-color:#39334c}body[data-theme="dark"] .admin-intro h1,body[data-theme="dark"] .login-copy h2,body[data-theme="dark"] .rail-link b{color:#eee9fb}body[data-theme="dark"] .login-card label{color:#e2ddef}body[data-theme="dark"] .login-card input{background:#292538;color:#fff;border-color:#514967}body[data-theme="dark"] .rail-link{color:#ddd6ed}body[data-theme="dark"] .rail-link:hover,body[data-theme="dark"] .rail-link.active{background:#302a43}body[data-theme="dark"] .rail-link>span:first-child{background:#39304e;color:#ead9a7}
+</style>
+
 </head>
 <body class="wide">
 <header>
@@ -69,14 +82,19 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
   <div class="drawer-foot" id="menuWho"></div>
 </nav>
 <main class="wrap">
-  <section id="admin">
-    <h2>Executives <span id="count"></span></h2>
-    <form id="login" novalidate>
-      <label>Email<input id="aEmail" type="email" autocomplete="username"></label>
-      <label>Password<input id="aPass" type="password" autocomplete="current-password"></label>
-      <button class="btn" type="submit">Sign In</button>
-      <div class="msg" id="amsg" role="status"></div>
-    </form>
+  <section id="admin" class="admin-shell">
+    <div class="admin-intro"><span class="admin-kicker">CENTRAL EXECUTIVE COUNCIL</span><h1>Executive Workspace</h1><p>Secure access to membership records, payments, communications and administration.</p></div>
+    <section id="login" class="login-card" aria-label="Executive sign in">
+      <div class="login-mark">NAES<span>•</span>OAU</div>
+      <div class="login-copy"><span class="admin-kicker">RESTRICTED ACCESS</span><h2>Welcome back</h2><p>Sign in with your authorised executive account to continue.</p></div>
+      <form id="loginForm" novalidate>
+        <label for="aEmail">Executive email</label><input id="aEmail" type="email" autocomplete="username" placeholder="name@example.com" required>
+        <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <button class="btn login-submit" type="submit">Sign in securely <span aria-hidden="true">→</span></button>
+        <div class="login-foot"><span> <i></i> Protected executive portal</span><span>NAES-OAU</span></div>
+        <div class="msg" id="amsg" role="status"></div>
+      </form>
+    </section>
     <form id="mfaForm" style="display:none" novalidate>
       <p class="hint">Enter the 6-digit code from your authenticator app.</p>
       <label>Code<input id="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
@@ -86,7 +104,6 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
     <div id="data" style="display:none">
       <div class="bar" style="align-items:center">
         <span id="who" style="flex:2 1 260px;font-weight:600"></span>
-        <a class="btn alt" id="eventReviewLink" href="event-admin.html" style="display:none;text-decoration:none">Event Payments</a>
         <button class="btn alt" id="mfaSetup" type="button" style="display:none">Set Up 2-Step Verification</button>
         <span id="mfaOn" style="display:none;color:var(--goldtext);font-weight:600">2-Step Verification: On</span>
         <button class="btn alt" id="out" type="button">Sign Out</button>
@@ -100,11 +117,23 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
         <label style="max-width:240px">6-Digit Code<input id="mfaSetCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
         <button class="btn" id="mfaVerify" type="button" style="margin-top:10px">Turn On</button>
       </div>
+      <div class="admin-workspace">
+        <aside class="admin-rail" aria-label="Executive categories">
+          <div class="rail-label">WORKSPACE</div>
+          <button type="button" class="rail-link" data-section="students" id="navStudents"><span>▦</span><span><b>Members &amp; Dues</b><small>Records and payments</small></span></button>
+          <button type="button" class="rail-link" data-section="feedback" id="navFeedback"><span>✉</span><span><b>Speak Up</b><small>Member messages</small></span></button>
+          <button type="button" class="rail-link" data-section="exec" id="navExec"><span>♙</span><span><b>Executive Accounts</b><small>Roles and access</small></span></button>
+          <button type="button" class="rail-link" data-section="settings" id="navSettings"><span>⚙</span><span><b>Settings</b><small>Portal controls</small></span></button>
+          <a class="rail-link rail-anchor" id="navEvents" href="event-admin.html"><span>🎟</span><span><b>Event Tickets</b><small>Manage and review</small></span></a>
+          <div class="rail-note">Categories load only when opened to keep the workspace responsive.</div>
+        </aside>
+        <div class="admin-content">
       <div id="secSettings" style="display:none">
         <label style="max-width:340px">Current Session<span style="display:flex;gap:8px"><input id="sessInput" placeholder="2026/2027"><button class="btn" id="sessSave" type="button">Save</button></span></label>
         <div class="bar"><button class="btn alt" id="clean" type="button">Clean Up Unused Files</button></div>
       </div>
       <div id="secStudents" style="display:none">
+        <h2 style="font-size:20px">Members &amp; Dues <span id="count"></span></h2>
         <div class="bar">
           <button class="btn" id="csv" type="button">Download Registrations CSV</button>
           <button class="btn" id="csvPay" type="button">Download Payments CSV</button>
@@ -146,6 +175,8 @@ header .menu-btn span{display:block!important;width:20px!important;height:2px!im
         <div class="scroll"><table><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>2-Step</th><th>2-Step Required</th><th>Last Sign-In</th><th>Action</th></tr></thead><tbody id="execRows"></tbody></table></div>
         <h2 style="font-size:20px">Activity Log <button class="btn alt sm" id="logRefresh" type="button">Refresh</button></h2>
         <div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="logRows"></tbody></table></div>
+        </div>
+      </div>
       </div>
     </div>
   </section>
