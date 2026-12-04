@@ -97,6 +97,10 @@ on("cashForm","submit",async e=>{
 on("csv","click",csv);
 on("refresh","click",()=>load());
 on("out","click",async()=>{await sb.auth.signOut();location.reload()});
+let wide=false;try{wide=localStorage.getItem("naes-treasurer-wide")==="1"}catch(e){}
+function layout(){document.body.classList.toggle("wide-view",wide);document.querySelectorAll(".cards").forEach(c=>c.classList.toggle("as-cards",!wide||innerWidth<760));const b=$("viewBtn");if(b)b.textContent=wide?"Compact view":"Full-width view"}
+on("viewBtn","click",()=>{wide=!wide;try{localStorage.setItem("naes-treasurer-wide",wide?"1":"0")}catch(e){}layout()});
+window.addEventListener("resize",layout);layout();
 (async()=>{
   try{
     const {data:s}=await sb.auth.getSession();if(!s.session)throw 0;

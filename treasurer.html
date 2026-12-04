@@ -12,8 +12,8 @@
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
 .tstats .feat b{font-size:26px;font-weight:800}
 .tstats .feat small{display:block;color:var(--muted)}
-main.wrap{max-width:none;padding:0 clamp(16px,3vw,40px) 40px}
-.tstats{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+main.wrap{padding-bottom:40px}
+body.wide-view main.wrap{max-width:none;padding:0 clamp(16px,3vw,40px) 40px}
 #q{max-width:420px}
 #cashForm{max-width:560px}
 table{font-size:15px}
@@ -23,7 +23,7 @@ h2.t{margin:26px 0 8px;font-size:21px}
 #cashForm{grid-template-columns:1fr auto;align-items:end}
 @media(max-width:520px){#cashForm{grid-template-columns:1fr}}
 .hfilters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.hfilters label{min-width:150px}
-@media(max-width:760px){.cards thead{display:none}.cards table,.cards tbody,.cards tr,.cards td{display:block;width:100%}.cards tr{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:6px 2px}.cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--muted)}}
+.cards.as-cards thead{display:none}.cards.as-cards table,.cards.as-cards tbody,.cards.as-cards tr,.cards.as-cards td{display:block;width:100%}.cards.as-cards tr{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:6px 2px}.cards.as-cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.cards.as-cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--muted)}
 </style></head><body>
 <header>
   <a href="index.html" aria-label="NAES-OAU home"><img class="logo" alt="NAES-OAU logo" src="logo.png"></a>
@@ -38,7 +38,7 @@ h2.t{margin:26px 0 8px;font-size:21px}
   </div>
   <div id="app" style="display:none">
     <div class="tbar" style="margin-top:20px"><span id="who" style="font-weight:600"></span>
-      <span class="tbar"><small id="upd"></small><button class="btn alt sm" id="refresh" type="button">Refresh</button><button class="btn alt" id="out" type="button">Sign Out</button></span></div>
+      <span class="tbar"><small id="upd"></small><button class="btn alt sm" id="viewBtn" type="button">Full-width view</button><button class="btn alt sm" id="refresh" type="button">Refresh</button><button class="btn alt" id="out" type="button">Sign Out</button></span></div>
     <div class="msg" id="tmsg" role="status" style="margin-top:12px"></div>
     <div class="tstats">
       <div class="feat"><small>Awaiting verification</small><b id="pTotal">₦0</b><small id="pCount">0 payments</small></div>
