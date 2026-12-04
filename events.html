@@ -3,7 +3,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="NAES-OAU events: view upcoming events, book tickets and pay securely.">
   <title>Events & Tickets – NAES-OAU</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
@@ -55,8 +57,10 @@
     .empty-state{padding:24px;text-align:center;border:1px dashed var(--line,#d8d1e9);border-radius:16px;color:var(--muted,#716d80)}
     @media(max-width:700px){.events-main{width:calc(100% - 22px);margin-top:16px}.events-hero{border-radius:19px;padding:27px 21px}.event-grid{grid-template-columns:1fr}.event-flyer{height:190px}.event-content{padding:18px}.ticket-panel{padding:19px 15px}}
   </style>
+<link rel="stylesheet" href="naes-a11y.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header>
   <a href="index.html" aria-label="NAES-OAU home"><img class="logo" src="logo.png" alt="NAES-OAU logo"></a>
   <a class="brand" href="index.html"><b>NAES-OAU</b><small>Entrepreneurship Students · Ile-Ife</small></a>
@@ -78,7 +82,7 @@
   <div class="drawer-foot" id="menuWho"></div>
 </nav>
 
-<main class="events-main">
+<main id="main" tabindex="-1" class="events-main">
   <section class="events-hero">
     <small>NAES-OAU Community</small>
     <h1>Events & Tickets</h1>
@@ -87,21 +91,36 @@
 
   <section class="events-section">
     <h2>Upcoming Events</h2>
-    <p>Only registered NAES-OAU members can reserve tickets. Membership dues payment is not required for ticket eligibility.</p>
+    <p>NAES-OAU members and guests can reserve tickets. A matric number is optional; guests receive a booking code to retrieve their tickets.</p>
     <div id="eventsList" class="event-grid">
       <div class="empty-state">Loading available events...</div>
     </div>
   </section>
 
+  <section class="ticket-panel" id="eventPaymentInstructions" aria-labelledby="eventPaymentTitle">
+    <h2 id="eventPaymentTitle">Event Ticket Payment</h2>
+    <p>Anyone can reserve a ticket. Transfer the exact ticket amount to this account after reserving, then upload your receipt. You do not need to be a registered NAES-OAU member to attend a ticketed event. Free events do not require payment.</p>
+    <div class="payment-account" style="padding:18px;margin:14px 0;border:1px solid var(--line,#e7e3f1);border-radius:14px;background:var(--surface,#fff);max-width:580px">
+      <p><strong>Bank:</strong> PalmPay</p>
+      <p><strong>Account name:</strong> Sofiat Abdulamid Oluwafunmilayo</p>
+      <p><strong>Account number:</strong> <span>7048294306</span></p>
+    </div>
+    <p class="ticket-note">Important: Upload your transfer receipt only after completing a paid-event reservation. Your QR ticket is issued after an authorised executive confirms the payment.</p>
+  </section>
+
   <section class="ticket-panel" id="registrationPanel">
     <h2>Register for an Event</h2>
-    <p>Choose an event above, then enter the registration number and phone number linked to your NAES-OAU membership.</p>
+    <p>Choose an event above and enter your full name and phone number. NAES-OAU members may add their matric number; guests can leave it blank.</p>
     <form id="eventRegisterForm" class="ticket-form">
       <input type="hidden" id="selectedEventId">
-      <label for="memberRegNo">Registration / Matric Number</label>
-      <input id="memberRegNo" autocomplete="off" autocapitalize="characters" required placeholder="Enter your matric number">
-      <label for="memberPhone">Registered WhatsApp Number</label>
-      <input id="memberPhone" type="tel" autocomplete="tel" required placeholder="Enter the phone number used during membership registration">
+      <label for="ticketFullName">Full Name</label>
+      <input id="ticketFullName" autocomplete="name" required maxlength="160" placeholder="Enter your full name">
+      <label for="memberRegNo">Matric / Registration Number (optional)</label>
+      <input id="memberRegNo" autocomplete="off" autocapitalize="characters" placeholder="Members may enter their matric number">
+      <label for="memberPhone">WhatsApp / Phone Number</label>
+      <input id="memberPhone" type="tel" autocomplete="tel" required placeholder="Enter a phone number you can access">
+      <label for="memberEmail">Email Address (optional)</label>
+      <input id="memberEmail" type="email" autocomplete="email" placeholder="Enter your email address">
       <button class="events-button" id="registerTicketBtn" type="submit">Continue to Ticket Registration</button>
     </form>
     <div id="registerMessage" class="event-message" role="status" aria-live="polite"></div>
@@ -109,13 +128,9 @@
     <div class="payment-box" id="paymentBox">
       <h3>Pay for Your Event Ticket</h3>
       <p>Transfer the exact ticket amount to the PalmPay account below. After payment, upload your receipt for executive verification. Your ticket and QR code will be issued only after payment is confirmed.</p>
-      <div class="payment-account" style="padding:16px;margin:14px 0;border:1px solid var(--line,#e7e3f1);border-radius:14px;background:var(--surface,#fff)">
-        <p><strong>Bank:</strong> PalmPay</p>
-        <p><strong>Account name:</strong> Sofiat Abdulamid Oluwafunmilayo</p>
-        <p><strong>Account number:</strong> <span id="eventPalmPayAccount">7048294306</span></p>
-      </div>
       <form id="eventPaymentForm" class="ticket-form">
         <input type="hidden" id="paymentTicketId">
+        <input type="hidden" id="paymentLookupCode">
         <label for="paymentReceipt">Upload payment receipt</label>
         <input id="paymentReceipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
         <small>Accepted formats: JPG, PNG, WebP or PDF. Maximum file size: 2 MB.</small>
@@ -127,12 +142,12 @@
 
   <section class="ticket-panel">
     <h2>Retrieve My Tickets</h2>
-    <p>Already registered for an event? Enter the same membership details to view your ticket and QR code.</p>
+    <p>Already reserved a ticket? Enter your matric number or guest booking code and the same phone number used during registration to view your ticket and QR code.</p>
     <form id="retrieveTicketsForm" class="ticket-form">
-      <label for="retrieveRegNo">Registration / Matric Number</label>
-      <input id="retrieveRegNo" autocomplete="off" autocapitalize="characters" required placeholder="Enter your matric number">
-      <label for="retrievePhone">Registered WhatsApp Number</label>
-      <input id="retrievePhone" type="tel" autocomplete="tel" required placeholder="Enter your registered phone number">
+      <label for="retrieveRegNo">Matric Number / Guest Booking Code</label>
+      <input id="retrieveRegNo" autocomplete="off" autocapitalize="characters" required placeholder="Enter your matric number or GUEST booking code">
+      <label for="retrievePhone">WhatsApp / Phone Number</label>
+      <input id="retrievePhone" type="tel" autocomplete="tel" required placeholder="Enter the phone number used for the booking">
       <button class="events-button" id="retrieveTicketsBtn" type="submit">Find My Tickets</button>
     </form>
     <div id="retrieveMessage" class="event-message" role="status" aria-live="polite"></div>
@@ -150,11 +165,12 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
-<script src="student.js"></script>
-<script src="common.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="events.js"></script>
-<script src="menu.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" defer></script>
+<script src="student.js" defer></script>
+<script src="common.js" defer></script>
+<script src="announcements.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="events.js" defer></script>
+<script src="menu.js" defer></script>
 </body>
 </html>

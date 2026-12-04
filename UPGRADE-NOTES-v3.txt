@@ -1,0 +1,32 @@
+NAES-OAU v3 - roadmap items 2 to 7
+
+DEPLOY ORDER (Supabase SQL Editor, in this order; each is safe to re-run)
+ 1. event-ticketing-update.sql        (if not already run)
+ 2. event-ticketing-phase2.sql
+ 3. phase3-7-schema.sql               (finance, announcements, student portal)
+ Then upload ALL files in this folder to the site and hard-refresh.
+ The SQL could not be executed against a real Postgres here. If the editor reports an error,
+ send me the message and I will correct it. It assumes my_access() returns role + perms,
+ payments has amount_due, and app_settings has key 'session'.
+
+NEW / CHANGED
+ Item 2  event-admin.*: 2-step sign-in, per-event summary, CSV export, reviewer history, safer check-in,
+         continuous scanner, WhatsApp message-ticket-holders tool.
+ Item 3  admin.*, admin-ext.js: Overview landing page, role-based navigation (Finance for treasurer/admins,
+         Announcements for PRO/General/Socials/admins), deep links (#finance), formal layout and separate
+         executive column unchanged.
+ Item 4  portal.html, portal.js: My Portal (profile, dues status, payment history and receipts, event tickets
+         with QR, notices). Wrong guesses are rate-limited per matric number (5 tries / 15 min).
+ Item 5  Finance section: summary, by-event and monthly figures, income/expense ledger (entries are voided,
+         never deleted), reconciliation of dues and ticket payments, CSV reports.
+ Item 6  Announcements (everyone / members / one event), banner on pages that already load Supabase,
+         Speak Up search + CSV export, event ticket-holder messaging.
+ Item 7  naes-a11y.css (skip link, focus rings, reduced motion, 44px targets), preconnect + deferred scripts,
+         lazy-safe images, hero images re-compressed, cache headers in vercel.json, descriptions and noindex
+         on executive pages, My Portal added to the menu.
+
+NOT DONE / KNOWN LIMITS
+ - Announcement banner is not on index.html or welcome.html (those pages load no Supabase; adding it
+   would slow the home page). Notices still reach students through the portal and the other pages.
+ - Notifications are in-site only (banner and portal "new" badge). No email/push.
+ - Files in _archive/ are unused and can be deleted.

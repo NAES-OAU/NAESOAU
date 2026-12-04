@@ -128,7 +128,7 @@
 
           showMessage(
             "registerMessage",
-            `Selected: ${event.title}. Enter your membership details below to continue.`
+            `Selected: ${event.title}. Enter your contact details below to continue.`
           );
 
           $("registrationPanel").scrollIntoView({
@@ -147,16 +147,18 @@
     event.preventDefault();
 
     const eventId = $("selectedEventId").value;
+    const fullName = $("ticketFullName").value.trim();
     const regNo = normalizeReg($("memberRegNo").value);
     const phone = $("memberPhone").value.trim();
+    const email = $("memberEmail").value.trim();
 
     if (!eventId) {
       showMessage("registerMessage", "Please select an event first.", "err");
       return;
     }
 
-    if (!regNo || !phone) {
-      showMessage("registerMessage", "Enter both your registration number and registered phone number.", "err");
+    if (!fullName || !phone) {
+      showMessage("registerMessage", "Enter your full name and a valid phone number. Matric number is optional.", "err");
       return;
     }
 
@@ -165,19 +167,27 @@
       return;
     }
 
-    setBusy("registerTicketBtn", true, "Verifying membership...", "Continue to Ticket Registration");
-    showMessage("registerMessage", "Checking your NAES-OAU membership record. Please wait...");
+    setBusy("registerTicketBtn", true, "Reserving ticket...", "Continue to Ticket Registration");
+    showMessage("registerMessage", "Creating your ticket reservation...");
 
     try {
       const { data, error } = await sb.rpc("naes_event_register", {
         p_event_id: eventId,
+        p_full_name: fullName,
         p_reg_no: regNo,
-        p_phone: phone
+        p_phone: phone,
+        p_email: email || null
       });
 
       if (error) throw error;
 
       const result = unwrap(data) || {};
+      if (result.ok === false) throw new Error(result.message || "Ticket reservation could not be completed.");
+      const lookupCode = normalizeReg(result.lookup_code || regNo);
+      if (!lookupCode) throw new Error("The booking code was not returned. Please try again.");
+      $("paymentLookupCode").value = lookupCode;
+      $("retrieveRegNo").value = lookupCode;
+      $("retrievePhone").value = phone;
       const ticketId = result.ticket_id || result.id || result.ticket?.id || "";
       const ticketCode = result.ticket_code || result.code || result.ticket?.ticket_code || "";
       const paymentStatus = String(
@@ -189,48 +199,44 @@
       if (paymentStatus === "free" || Number(state.selectedEvent?.ticket_price || 0) === 0) {
         showMessage(
           "registerMessage",
-          "Your free ticket registration was submitted. Retrieve your ticket below to view the QR code.",
+          (result.message || "Your free ticket registration was submitted.") + (result.is_member ? "" : "\nYour guest booking code is: " + lookupCode + "\nSave this code with your phone number to retrieve your ticket."),
           "ok"
         );
         $("paymentBox").style.display = "none";
-        $("retrieveRegNo").value = regNo;
+        $("retrieveRegNo").value = lookupCode;
         $("retrievePhone").value = phone;
-        await retrieveTickets(null, regNo, phone);
+        await retrieveTickets(null, lookupCode, phone);
       } else {
         $("paymentBox").style.display = "block";
         showMessage(
           "registerMessage",
-          "Your ticket reservation has been created. Transfer the ticket amount to the PalmPay account and upload your receipt below. Your ticket will be issued after an executive approves the payment.",
+          (result.message || "Your ticket reservation has been created.") + (result.is_member ? "" : "\nYour guest booking code is: " + lookupCode + "\nSave this code with your phone number to retrieve your ticket."),
           "ok"
         );
         $("paymentBox").scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
-      if (ticketCode) {
-        $("retrieveRegNo").value = regNo;
+      if (ticketCode && paymentStatus !== "free") {
+        $("retrieveRegNo").value = lookupCode;
         $("retrievePhone").value = phone;
-        await retrieveTickets(null, regNo, phone);
+        await retrieveTickets(null, lookupCode, phone);
       }
     } catch (error) {
       console.error("Event registration failed:", error);
       const message = String(error?.message || "");
 
-      if (/membership|registration|phone|member/i.test(message)) {
+      if (/duplicate|unique|already registered/i.test(message)) {
         showMessage(
           "registerMessage",
-          "We could not verify a membership record matching those details. Check your registration number and the phone number used during membership registration.",
-          "err"
-        );
-      } else if (/duplicate|unique|already registered/i.test(message)) {
-        showMessage(
-          "registerMessage",
-          "A ticket registration already exists for this event and membership number. Use Retrieve My Tickets below to check its status.",
+          "A ticket reservation already exists for these details. Use Retrieve My Tickets below with your matric number or guest booking code and phone number.",
           "err"
         );
       } else if (/deadline|closed|expired|not open/i.test(message)) {
         showMessage("registerMessage", "Registration for this event is closed.", "err");
       } else if (/limit|sold out|capacity/i.test(message)) {
         showMessage("registerMessage", "The ticket limit for this event has been reached.", "err");
+      } else if (message) {
+        showMessage("registerMessage", message, "err");
       } else {
         showMessage(
           "registerMessage",
@@ -247,7 +253,7 @@
     event.preventDefault();
 
     const ticketId = $("paymentTicketId").value;
-    const regNo = normalizeReg($("memberRegNo").value);
+    const regNo = normalizeReg($("paymentLookupCode").value || $("memberRegNo").value);
     const phone = $("memberPhone").value.trim();
     const fileInput = $("paymentReceipt");
     const file = fileInput?.files?.[0];
@@ -348,6 +354,7 @@
       <article class="my-ticket">
         <h3>${escapeHTML(title)}</h3>
         <span class="ticket-status">${escapeHTML(statusLabel)}</span>
+        <p class="ticket-note">${ticket.is_member === false ? "Guest booking" : "NAES-OAU member booking"}</p>
         <p class="ticket-note">${date ? "Date: " + escapeHTML(formatDate(date)) : ""}${venue ? "<br>Venue: " + escapeHTML(venue) : ""}</p>
         ${checkedIn ? '<p class="ticket-note"><strong>Entry recorded:</strong> This ticket has already been checked in.</p>' : ""}
         ${codeMarkup}
@@ -362,12 +369,12 @@
     const phone = String(suppliedPhone || $("retrievePhone").value).trim();
 
     if (!regNo || !phone) {
-      showMessage("retrieveMessage", "Enter your registration number and registered phone number.", "err");
+      showMessage("retrieveMessage", "Enter your matric number or guest booking code and the phone number used for the booking.", "err");
       return;
     }
 
     setBusy("retrieveTicketsBtn", true, "Searching...", "Find My Tickets");
-    showMessage("retrieveMessage", "Verifying your membership and searching for tickets...");
+    showMessage("retrieveMessage", "Checking your booking code and searching for tickets...");
     $("myTickets").innerHTML = "";
 
     try {
@@ -387,7 +394,7 @@
       if (!tickets.length) {
         showMessage(
           "retrieveMessage",
-          "No event tickets were found for those membership details.",
+          "No event tickets were found for that booking code and phone number.",
           "err"
         );
         return;
@@ -414,7 +421,7 @@
       console.error("Could not retrieve event tickets:", error);
       showMessage(
         "retrieveMessage",
-        "We could not retrieve your tickets. Check your membership details and try again.",
+        "We could not retrieve your tickets. Check your booking code and phone number and try again.",
         "err"
       );
     } finally {

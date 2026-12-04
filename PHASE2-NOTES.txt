@@ -1,0 +1,26 @@
+NAES-OAU PHASE 2 - EVENT TICKETING (roadmap item 2, first batch)
+
+DEPLOY ORDER
+1. Supabase SQL Editor: run event-ticketing-phase2.sql (after event-ticketing-update.sql). Safe to re-run.
+2. Replace event-admin.html and event-admin.js on the site. Hard-refresh.
+   The page still works if step 1 is skipped: it falls back to the old check-in and pending-only reviewer view.
+
+WHAT CHANGED (event-admin.html / event-admin.js)
+- Two-step verification prompt on the event page for executives who have an authenticator set up
+  (previously this page used password only).
+- Per-event summary: confirmed revenue, pending amount, valid tickets vs limit, guests, checked in (%), rejected.
+- Export CSV of the current filtered view (opens cleanly in Excel; spreadsheet-formula text is neutralised;
+  ticket codes are not exported).
+- Appointed reviewers can now see the full history for their event (approved/rejected too) with filters.
+  Ticket codes are not sent to reviewers.
+- Check-in now names the person admitted, refuses already-used, unpaid and other-event tickets, and the
+  camera scanner restarts itself after each scan for door use (Stop Scanner ends it).
+- Visible keyboard focus outlines.
+
+NEW SQL (event-ticketing-phase2.sql)
+- naes_event_payment_history(event_id)  - reviewer/admin history for one event
+- naes_event_checkin_details(code, event_id) - atomic check-in with clear result codes
+
+NOT YET DONE
+- events.js (student booking page) is unchanged in this batch.
+- Items 3-7 and the schema-dependent work (student portal, finance, communication).

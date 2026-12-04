@@ -1,0 +1,14 @@
+/* NAES-OAU shared accessibility and consistency layer. Loaded last on every page. */
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:1000;padding:10px 16px;background:#35105e;color:#fff;border-radius:8px;font:700 14px/1.2 system-ui,sans-serif;text-decoration:none}
+.skip-link:focus{left:8px}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #b88a1e;outline-offset:2px}
+body[data-theme="dark"] :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline-color:#f0d995}
+main:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+button:not(.sm),.btn:not(.sm),select,input:not([type="checkbox"]):not([type="radio"]){min-height:44px}
+img{max-width:100%;height:auto}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scroll:focus-visible{outline-offset:-3px}
+@media (max-width:640px){input,select,textarea{font-size:16px}}
+.msg.err{border-left:4px solid #b3261e}.msg.ok{border-left:4px solid #1f7a4d}
+a:not(.btn):not(.brand):not(.rail-link):not(.ov-card){text-underline-offset:2px}

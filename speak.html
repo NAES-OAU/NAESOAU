@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Speak Up – NAES-OAU</title>
   <link rel="icon" href="logo.png">
@@ -93,8 +94,10 @@
 </style>
 
   <link rel="stylesheet" href="naes-theme.css">
+<link rel="stylesheet" href="naes-a11y.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header>
   <a href="index.html" aria-label="NAES-OAU home"><img class="logo" alt="NAES-OAU logo" src="logo.png"></a>
   <a class="brand" href="index.html"><b>NAES-OAU</b><small>Entrepreneurship Students · Ile-Ife</small></a>
@@ -116,7 +119,7 @@
   <div class="drawer-foot" id="menuWho"></div>
 </nav>
 
-<main class="wrap">
+<main id="main" tabindex="-1" class="wrap">
   <section class="speak-hero">
     <span class="hero-kicker">Your voice matters</span>
     <h1>Speak up. Make a difference.</h1>
@@ -170,11 +173,12 @@
     <small>© NAES-OAU. All rights reserved.</small>
   </div>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
-<script src="student.js"></script>
-<script src="common.js"></script>
-<script src="speak.js"></script>
-<script src="menu.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" defer></script>
+<script src="student.js" defer></script>
+<script src="common.js" defer></script>
+<script src="announcements.js" defer></script>
+<script src="speak.js" defer></script>
+<script src="menu.js" defer></script>
 <script>
   (function(){
     const message=document.getElementById("sMsg");
@@ -186,6 +190,6 @@
     }
   })();
 </script>
-<script src="naes-theme.js"></script>
+<script src="naes-theme.js" defer></script>
 </body>
 </html>
