@@ -1,5 +1,5 @@
 /* Treasurer payments: pending queue, approve/reject with reason, cash, history, CSV */
-let rows=[],urls={},canWrite=false,busy=false;
+let rows=[],urls={},canWrite=false,working=false;
 const TL={approved:"Approved",rejected:"Rejected",pending:"Pending"};
 const dt=s=>s?new Date(s).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
 const cell=(tr,t,label)=>{const c=document.createElement("td");c.textContent=t==null?"":t;if(label)c.setAttribute("data-label",label);tr.appendChild(c);return c};
@@ -64,13 +64,13 @@ async function decide(r,status){
   if(status==="approved"){
     if(!confirm("Approve "+naira(r.amount_due)+" from "+nm(r)+" ("+r.reg_no+")? Check the First Bank account first."))return;
   }else{
-    busy=true;reason=prompt("Why are you rejecting "+nm(r)+"'s payment? The student will see this reason.");busy=false;
+    working=true;reason=prompt("Why are you rejecting "+nm(r)+"'s payment? The student will see this reason.");working=false;
     if(reason===null)return;reason=reason.trim();
     if(reason.length<3){say("tmsg","Enter a reason of at least 3 characters.","err");return}
   }
-  busy=true;document.querySelectorAll("#pRows button").forEach(b=>b.disabled=true);
+  working=true;document.querySelectorAll("#pRows button").forEach(b=>b.disabled=true);
   const {data,error}=await sb.rpc("review_payment",{p_id:r.id,p_decision:status,p_reason:reason});
-  busy=false;
+  working=false;
   if(error||!data||!data.length){say("tmsg",why(error),"err");await load();return}
   const d=data[0];Object.assign(r,{status:d.new_status,reviewed_by:d.by_email,reviewed_at:d.at_time,reject_reason:reason});
   say("tmsg",(status==="approved"?"Approved ":"Rejected ")+nm(r)+".","ok");render();
@@ -107,7 +107,7 @@ on("out","click",async()=>{await sb.auth.signOut();location.reload()});
     $("cashWrap").style.display=canWrite?"":"none";
     $("app").style.display="";
     await load();
-    setInterval(()=>{if(!document.hidden&&!busy)load(true)},60000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!busy)load(true)});
+    setInterval(()=>{if(!document.hidden&&!working)load(true)},60000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!working)load(true)});
   }catch(e){$("gate").style.display=""}
 })();
