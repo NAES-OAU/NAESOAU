@@ -4,6 +4,9 @@ const TL={approved:"Approved",rejected:"Rejected",pending:"Pending"};
 const dt=s=>s?new Date(s).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
 const cell=(tr,t,label)=>{const c=document.createElement("td");c.textContent=t==null?"":t;if(label)c.setAttribute("data-label",label);tr.appendChild(c);return c};
 const btn=(c,t,alt,fn)=>{const b=document.createElement("button");b.type="button";b.className="btn sm"+(alt?" alt":"");b.textContent=t;b.onclick=fn;c.appendChild(b)};
+const on=(i,e,f)=>{const el=$(i);if(el)el.addEventListener(e,f)};
+const put=(i,t)=>{const el=$(i);if(el)el.textContent=t};
+const val=i=>{const el=$(i);return el?el.value:""};
 const nm=r=>r.full_name||"(student removed)";
 const isPend=r=>r.status==="pending";
 const sum=f=>rows.filter(f).reduce((a,r)=>a+(r.amount_due||0),0);
@@ -13,8 +16,8 @@ const ERR={FORBIDDEN:"You do not have permission for this.",NOT_PENDING:"Another
 const why=e=>{const m=String(e&&e.message||"");for(const k in ERR)if(m.includes(k))return ERR[k];return "Something went wrong. Try again."};
 
 function handled(){
-  const q=$("q").value.trim().toUpperCase(),st=$("hStatus").value;
-  const f=$("hFrom").value?new Date($("hFrom").value+"T00:00:00"):null,t=$("hTo").value?new Date($("hTo").value+"T23:59:59.999"):null;
+  const q=val("q").trim().toUpperCase(),st=val("hStatus");
+  const f=val("hFrom")?new Date(val("hFrom")+"T00:00:00"):null,t=val("hTo")?new Date(val("hTo")+"T23:59:59.999"):null;
   return rows.filter(r=>!isPend(r)&&(!st||r.status===st)&&hit(r,q)).filter(r=>{const d=new Date(r.reviewed_at||r.created_at);return(!f||d>=f)&&(!t||d<=t)})
     .sort((a,b)=>new Date(b.reviewed_at||b.created_at)-new Date(a.reviewed_at||a.created_at));
 }
@@ -23,7 +26,7 @@ function render(){
   $("pTotal").textContent=naira(sum(isPend));
   $("pCount").textContent=plural(pend.length)+(older.length?" · "+older.length+" from earlier sessions":"");
   $("aTotal").textContent=naira(sum(r=>r.status==="approved"&&r.is_current));$("aCount").textContent=plural(appr.length);
-  const q=$("q").value.trim().toUpperCase(),pb=$("pRows"),hb=$("hRows");pb.textContent="";hb.textContent="";
+  const q=val("q").trim().toUpperCase(),pb=$("pRows"),hb=$("hRows");pb.textContent="";hb.textContent="";
   const list=pend.filter(r=>hit(r,q)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   list.forEach(r=>{
     const tr=document.createElement("tr");
@@ -45,7 +48,7 @@ function render(){
     hb.appendChild(tr);
   });
   if(!H.length){const tr=document.createElement("tr"),c=cell(tr,"No handled payments for these filters.");c.colSpan=9;hb.appendChild(tr)}
-  $("hNote").textContent=H.length>300?"Showing the latest 300 of "+H.length+". Download the CSV for the full list.":"";
+  put("hNote",H.length>300?"Showing the latest 300 of "+H.length+". Download the CSV for the full list.":"");
 }
 async function load(silent){
   const {data,error}=await sb.rpc("treasurer_payments");
@@ -53,7 +56,7 @@ async function load(silent){
   rows=data||[];urls={};
   const paths=[...new Set(rows.filter(r=>isPend(r)&&r.receipt_path).map(r=>r.receipt_path))];
   for(let i=0;i<paths.length;i+=500){const s=await sb.storage.from("receipts").createSignedUrls(paths.slice(i,i+500),3600);(s.data||[]).forEach(u=>{if(u.signedUrl)urls[u.path]=u.signedUrl})}
-  $("upd").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  put("upd","Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
   render();
 }
 async function decide(r,status){
@@ -80,7 +83,7 @@ function csv(){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
   a.download="naes-payments-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-$("cashForm").addEventListener("submit",async e=>{
+on("cashForm","submit",async e=>{
   e.preventDefault();const reg=normReg($("cashReg").value);if(!reg)return;
   const p=await sb.rpc("record_cash_payment",{p_reg_no:reg,p_confirm:false});
   if(p.error||!p.data||!p.data.length){say("tmsg",why(p.error),"err");return}
@@ -90,10 +93,10 @@ $("cashForm").addEventListener("submit",async e=>{
   if(c.error){say("tmsg",why(c.error),"err");return}
   $("cashReg").value="";say("tmsg","Cash payment recorded for "+s.out_name+".","ok");await load();
 });
-["q","hStatus","hFrom","hTo"].forEach(i=>$(i).addEventListener("input",render));
-$("csv").addEventListener("click",csv);
-$("refresh").addEventListener("click",()=>load());
-$("out").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+["q","hStatus","hFrom","hTo"].forEach(i=>on(i,"input",render));
+on("csv","click",csv);
+on("refresh","click",()=>load());
+on("out","click",async()=>{await sb.auth.signOut();location.reload()});
 (async()=>{
   try{
     const {data:s}=await sb.auth.getSession();if(!s.session)throw 0;
