@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1a77">
 <title>Treasurer – NAES-OAU</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="naes-theme.css">
 <style>
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
 .tstats .feat b{font-size:26px;font-weight:800}
@@ -15,7 +17,13 @@ h2.t{margin:26px 0 8px;font-size:21px}
 #cashForm{grid-template-columns:1fr auto;align-items:end}
 @media(max-width:520px){#cashForm{grid-template-columns:1fr}}
 </style></head><body>
-<header><a href="admin.html" style="display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none"><img src="logo.png" alt="" width="36" height="36"><b>NAES-OAU Treasurer</b></a></header>
+<header>
+  <a href="index.html" aria-label="NAES-OAU home"><img class="logo" alt="NAES-OAU logo" src="logo.png"></a>
+  <a class="brand" href="index.html"><b>NAES-OAU</b><small>Treasurer</small></a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="menu" aria-label="Pages"><div class="drawer-top"><b>Menu</b><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div><div class="drawer-foot" id="menuWho"></div></nav>
 <main class="wrap">
   <div id="gate" class="feat" style="margin-top:24px;display:none">
     <b>Sign in required</b><span>Sign in on the <a href="admin.html">Executive page</a> with your executive account, then return here. Only roles with payment access can use this page.</span>
@@ -41,4 +49,5 @@ h2.t{margin:26px 0 8px;font-size:21px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script src="common.js"></script>
 <script src="treasurer.js"></script>
+<script src="menu.js"></script>
 </body></html>
