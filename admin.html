@@ -86,6 +86,7 @@ body[data-theme="dark"] .scroll{border-color:#3d3a4c}body[data-theme="dark"] tab
 </style>
 
 <style id="admin-ext-ui">
+.tp-cards.as-cards thead{display:none}.tp-cards.as-cards table,.tp-cards.as-cards tbody,.tp-cards.as-cards tr,.tp-cards.as-cards td{display:block;width:100%}.tp-cards.as-cards tr{border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;margin:0 0 12px;padding:6px 2px}.tp-cards.as-cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.tp-cards.as-cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--adm-muted,#777287)}
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:12px 0 18px}
 .ov-card{display:block;width:100%;text-align:left;padding:14px;border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;background:var(--adm-surface,#fff);color:var(--adm-ink,#21194a);text-decoration:none;cursor:pointer;font:inherit}
 .ov-card:hover{border-color:#8e6aba}.ov-card span{display:block;font-size:11px;font-weight:700;color:var(--adm-muted,#777287)}.ov-card b{display:block;margin-top:6px;font-size:24px;letter-spacing:-.03em}
@@ -171,6 +172,7 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
           <div class="rail-label">WORKSPACE</div>
           <button type="button" class="rail-link" data-section="overview" id="navOverview"><span>◈</span><span><b>Overview</b><small>Summary and shortcuts</small></span></button>
           <button type="button" class="rail-link" data-section="students" id="navStudents"><span>▦</span><span><b>Members &amp; Dues</b><small>Records and payments</small></span></button>
+          <button type="button" class="rail-link" data-section="payments" id="navPayments"><span>✔</span><span><b>Payments</b><small>Verify student dues</small></span></button>
           <button type="button" class="rail-link" data-section="feedback" id="navFeedback"><span>✉</span><span><b>Speak Up</b><small>Member messages</small></span></button>
           <button type="button" class="rail-link" data-section="finance" id="navFinance"><span>₦</span><span><b>Finance</b><small>Income, expenses, reconciliation</small></span></button>
           <button type="button" class="rail-link" data-section="comms" id="navComms"><span>✎</span><span><b>Announcements</b><small>Student notices and updates</small></span></button>
@@ -269,6 +271,31 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
       </form>
         <div class="scroll"><table><thead><tr><th>Image</th><th>Name</th><th>Reg/Matric No.</th><th>Birthday</th><th>WhatsApp</th><th>Email</th><th>Level</th><th>Amount</th><th>Dues</th><th>Receipt No.</th><th>Approved By</th><th>Receipt</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
       </div>
+      <div id="secPayments" style="display:none">
+        <h2 style="font-size:20px">Payments</h2>
+        <p class="hint">Verify student dues against the First Bank statement. Every decision records your email and the date.</p>
+        <div class="ftabs"><button type="button" class="btn sm alt" id="tpRefresh">Refresh</button><small id="tpUpd" style="align-self:center"></small></div>
+        <div id="tpMsg" class="msg" role="status"></div>
+        <div class="ov-grid">
+          <div class="ov-card"><span>Awaiting verification</span><b id="tpPTotal">₦0</b><span id="tpPCount">0 payments</span></div>
+          <div class="ov-card good"><span>Approved this session</span><b id="tpATotal">₦0</b><span id="tpACount">0 payments</span></div>
+        </div>
+        <h3 class="fh">Pending payments</h3>
+        <div class="fform"><label>Search<input id="tpQ" type="search" placeholder="Name, matric number or sender name"></label></div>
+        <div class="scroll tp-cards"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Category</th><th>Amount</th><th>Sender (bank name)</th><th>Submitted</th><th>Reference</th><th>Session</th><th>Receipt</th><th>Action</th></tr></thead><tbody id="tpPRows"></tbody></table></div>
+        <div id="tpCashWrap">
+          <h3 class="fh">Record a cash payment</h3>
+          <form id="tpCashForm" class="fform" novalidate><label>Matric or registration number<input id="tpCashReg" autocomplete="off" placeholder="e.g. ERT/2022/041"></label><div style="align-self:end"><button class="btn" type="submit">Look up</button></div></form>
+        </div>
+        <h3 class="fh">Handled payments</h3>
+        <div class="fform">
+          <label>Decision<select id="tpHStatus"><option value="">All</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+          <label>From<input type="date" id="tpHFrom"></label><label>To<input type="date" id="tpHTo"></label>
+          <div style="align-self:end"><button class="btn alt" type="button" id="tpCsv">Download CSV</button></div>
+        </div>
+        <div class="scroll tp-cards"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Amount</th><th>Reference</th><th>Session</th><th>Decision</th><th>Reason</th><th>Handled by</th><th>Decision date</th></tr></thead><tbody id="tpHRows"></tbody></table></div>
+        <small id="tpHNote" style="display:block;margin-top:8px"></small>
+      </div>
       <div id="secFeedback" style="display:none">
         <h2 style="font-size:20px">Speak Up Messages <span id="fbCount"></span></h2>
       <label style="max-width:240px;margin-bottom:10px">Show<select id="fbFilter"><option value="all">All</option><option value="new">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="resolved">Resolved</option></select></label>
@@ -310,6 +337,7 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" defer></script>
 <script src="common.js" defer></script>
 <script src="admin-ext.js" defer></script>
+<script src="admin-payments.js" defer></script>
 <script src="admin.js" defer></script>
 <script src="menu.js" defer></script>
 </body></html>

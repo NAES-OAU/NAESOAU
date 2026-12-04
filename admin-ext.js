@@ -47,7 +47,7 @@
       const add = (order, label, value, target, tone) => cards.push({ order, label, value, target, tone });
       const jobs = [];
       if (can("students_read")) jobs.push(countOf("registrations").then(n => add(1, "Registered members", n, "students")));
-      if (can("payments_read")) jobs.push(countOf("payments", q => q.eq("status", "pending")).then(n => add(2, "Dues receipts awaiting review", n, "students", n ? "bad" : "good")));
+      if (can("payments_read")) jobs.push(countOf("payments", q => q.eq("status", "pending")).then(n => add(2, "Dues receipts awaiting review", n, "payments", n ? "bad" : "good")));
       if (can("feedback_read")) jobs.push(countOf("feedback", q => q.eq("status", "new")).then(n => add(3, "Speak Up messages to review", n, "feedback", n ? "bad" : "good")));
       jobs.push(countOf("naes_event_tickets", q => q.eq("payment_status", "pending")).then(n => add(4, "Event payments pending", n, "events")));
       if (canFinance()) jobs.push(sb.rpc("naes_finance_overview").then(r => {
