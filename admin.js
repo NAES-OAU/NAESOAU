@@ -120,7 +120,7 @@ async function loadAdmin(){
   showEl("navEvents",true);showEl("navOverview",sectionAllowed("overview"));showEl("navFinance",sectionAllowed("finance"));showEl("navComms",sectionAllowed("comms"));
   showEl("secSettings",false);showEl("secStudents",false);showEl("secFeedback",false);showEl("secExec",false);
   showEl("csvPay",can("payments_read"));
-  const s=can("settings")?await sb.from("app_settings").select("value").eq("key","session").maybeSingle():{data:null};
+  const s=await sb.from("app_settings").select("value").eq("key","session").maybeSingle();
   if(s.data)session=s.data.value;
   $("sessInput").value=session;
   regs=[];allPays=[];pays={};pu={};ru={};loadedSections=new Set();
