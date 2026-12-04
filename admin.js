@@ -57,24 +57,14 @@ function findDups(){
 }
 let activeSection="students";
 let loadedSections=new Set();
-const SECTION_IDS={overview:"secOverview",students:"secStudents",feedback:"secFeedback",finance:"secFinance",comms:"secComms",exec:"secExec",settings:"secSettings"};
+const SECTION_IDS={students:"secStudents",feedback:"secFeedback",exec:"secExec",settings:"secSettings"};
 const SECTION_PERMS={students:"students_read",feedback:"feedback_read",exec:"admins",settings:"settings"};
-const canFinance=()=>can("admins")||can("payments_read")||access.role==="treasurer";
-const canFinanceWrite=()=>can("admins")||access.role==="treasurer";
-const canComms=()=>can("admins")||["pro","generals","socials"].includes(access.role);
-function sectionAllowed(key){
-  if(key==="overview")return !!access.role||access.perms.length>0;
-  if(key==="finance")return canFinance();
-  if(key==="comms")return canComms();
-  return can(SECTION_PERMS[key]);
-}
 function activateSection(key,force=false){
   const id=SECTION_IDS[key];if(!id)return;
-  if(!sectionAllowed(key))return;
+  if(!can(SECTION_PERMS[key]))return;
   activeSection=key;
-  try{history.replaceState(null,"","#"+key)}catch(e){}
   Object.entries(SECTION_IDS).forEach(([k,sid])=>showEl(sid,k===key));
-  document.querySelectorAll(".rail-link[data-section]").forEach(b=>{const on=b.dataset.section===key;b.classList.toggle("active",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".rail-link[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===key));
   if(!force&&loadedSections.has(key))return;
   loadedSections.add(key);
   loadSection(key);
@@ -97,8 +87,6 @@ async function loadSection(key){
     }else if(key==="exec"){
       say("dmsg","Loading executive accounts and activity…","ok");
       await Promise.all([loadExecs(),loadLog()]);say("dmsg","Executive administration is ready.","ok");
-    }else if(window.NAES_EXT&&window.NAES_EXT[key]){
-      await window.NAES_EXT[key].load();
     }
   }catch(err){console.error("Dashboard category load failed",key,err);say("dmsg","This category could not be loaded. Use its refresh action or try again.","err");loadedSections.delete(key)}
 }
@@ -113,19 +101,19 @@ async function loadAdmin(){
     return;
   }
   access={role:row.role,perms:row.perms};
+  if(can("payments_write")&&!can("students_read")){location.replace("treasurer.html");return}
   try{const u=await sb.auth.getUser();meId=u.data&&u.data.user?u.data.user.id:"";meEmail=u.data&&u.data.user?u.data.user.email:""}catch(e){}
   $("who").textContent=(meEmail||"Signed in")+" · "+(ROLES[access.role]||access.role);
   showEl("login",false);showEl("mfaForm",false);showEl("data",true);
   showEl("navStudents",can("students_read"));showEl("navFeedback",can("feedback_read"));showEl("navExec",can("admins"));showEl("navSettings",can("settings"));
-  showEl("navEvents",true);showEl("navOverview",sectionAllowed("overview"));showEl("navFinance",sectionAllowed("finance"));showEl("navComms",sectionAllowed("comms"));
+  showEl("navEvents",can("admins")||can("event_payments_review"));
   showEl("secSettings",false);showEl("secStudents",false);showEl("secFeedback",false);showEl("secExec",false);
   showEl("csvPay",can("payments_read"));
   const s=await sb.from("app_settings").select("value").eq("key","session").maybeSingle();
   if(s.data)session=s.data.value;
   $("sessInput").value=session;
   regs=[];allPays=[];pays={};pu={};ru={};loadedSections=new Set();
-  const hashKey=(location.hash||"").slice(1);
-  const preferred=SECTION_IDS[hashKey]&&sectionAllowed(hashKey)?hashKey:sectionAllowed("overview")?"overview":["students","feedback","finance","comms","exec","settings"].find(k=>sectionAllowed(k));
+  const preferred=can(SECTION_PERMS[activeSection])?activeSection:["students","feedback","exec","settings"].find(k=>can(SECTION_PERMS[k]));
   if(preferred)activateSection(preferred,true);
   refreshMfaUi();
   if(!access.perms.length)say("dmsg","You are signed in but have no access yet. Ask a Super Admin to check your role.","err");
@@ -189,8 +177,8 @@ function renderSummary(){
   t.appendChild(tb);wrap.appendChild(t);box.appendChild(wrap);
 }
 async function setPay(id,status){
-  const {data,error}=await sb.from("payments").update({status}).eq("id",id).select();
-  if(error||!data||!data.length){say("dmsg","Could not update. Try again.","err");return}
+  const {data,error}=await sb.rpc("review_payment",{p_id:id,p_decision:status});
+  if(error||!data||!data.length){say("dmsg",String(error&&error.message).includes("NOT_PENDING")?"Another executive already handled this payment.":"Could not update. Try again.","err");loadAdmin();return}
   loadAdmin();
 }
 function approve(r,p){
@@ -199,7 +187,7 @@ function approve(r,p){
 }
 async function cashPay(r){
   if(!confirm("Record a cash payment of "+naira(r.amount_due)+" for "+r.full_name+"?"))return;
-  const {error}=await sb.from("payments").insert({reg_no:r.reg_no,method:"cash",status:"approved"});
+  const {error}=await sb.rpc("record_cash_payment",{p_reg_no:r.reg_no,p_confirm:true});
   if(error){say("dmsg",(String(error.message).includes("ALREADY_SUBMITTED")||error.code==="23505")?"This student already has a payment for this session.":"Could not record the payment. Try again.","err");return}
   loadAdmin();
 }
@@ -244,8 +232,7 @@ function renderFeedback(list){
   const pending=fbList.filter(f=>f.status==="new").length;
   $("fbCount").textContent="("+fbList.length+" total, "+pending+" pending)";
   const flt=$("fbFilter").value,body=$("fbRows");body.textContent="";
-  const fq=($("fbSearch")?$("fbSearch").value:"").trim().toLowerCase();
-  fbList.filter(f=>(flt==="all"||f.status===flt)&&(!fq||[f.category,f.message,f.contact].join(" ").toLowerCase().includes(fq))).forEach(f=>{
+  fbList.filter(f=>flt==="all"||f.status===flt).forEach(f=>{
     const tr=document.createElement("tr");
     td(tr,new Date(f.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}));
     td(tr,f.category);

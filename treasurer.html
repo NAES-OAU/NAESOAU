@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treasurer – NAES-OAU</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.tstats .feat b{font-size:26px;font-weight:800}
+.tstats .feat small{display:block;color:var(--muted)}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h2.t{margin:26px 0 8px;font-size:21px}
+#cashForm{grid-template-columns:1fr auto;align-items:end}
+@media(max-width:520px){#cashForm{grid-template-columns:1fr}}
+</style></head><body>
+<header><a href="admin.html" style="display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none"><img src="logo.png" alt="" width="36" height="36"><b>NAES-OAU Treasurer</b></a></header>
+<main class="wrap">
+  <div id="gate" class="feat" style="margin-top:24px;display:none">
+    <b>Sign in required</b><span>Sign in on the <a href="admin.html">Executive page</a> with your executive account, then return here. Only roles with payment access can use this page.</span>
+  </div>
+  <div id="app" style="display:none">
+    <div class="tbar" style="margin-top:20px"><span id="who" style="font-weight:600"></span><button class="btn alt" id="out" type="button">Sign Out</button></div>
+    <div class="msg" id="tmsg" role="status" style="margin-top:12px"></div>
+    <div class="tstats">
+      <div class="feat"><small>Awaiting verification</small><b id="pTotal">₦0</b><small id="pCount">0 payments</small></div>
+      <div class="feat"><small>Approved this session</small><b id="aTotal">₦0</b><small id="aCount">0 payments</small></div>
+    </div>
+    <h2 class="t">Pending payments</h2>
+    <input id="q" type="search" placeholder="Search by name or matric number" aria-label="Search payments">
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Category</th><th>Amount</th><th>Submitted</th><th>Reference</th><th>Receipt</th><th>Action</th></tr></thead><tbody id="pRows"></tbody></table></div>
+    <div id="cashWrap">
+      <h2 class="t">Record a cash payment</h2>
+      <form id="cashForm" novalidate><label>Matric or registration number<input id="cashReg" autocomplete="off" placeholder="e.g. ERT/2022/041"></label><button class="btn" type="submit">Look up</button></form>
+    </div>
+    <h2 class="t">Handled payments</h2>
+    <div class="scroll"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Amount</th><th>Reference</th><th>Decision</th><th>Handled by</th><th>Decision date</th></tr></thead><tbody id="hRows"></tbody></table></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script src="treasurer.js"></script>
+</body></html>
