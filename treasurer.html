@@ -22,6 +22,8 @@ th,td{padding:11px 14px}
 h2.t{margin:26px 0 8px;font-size:21px}
 #cashForm{grid-template-columns:1fr auto;align-items:end}
 @media(max-width:520px){#cashForm{grid-template-columns:1fr}}
+.hfilters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.hfilters label{min-width:150px}
+@media(max-width:760px){.cards thead{display:none}.cards table,.cards tbody,.cards tr,.cards td{display:block;width:100%}.cards tr{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:6px 2px}.cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--muted)}}
 </style></head><body>
 <header>
   <a href="index.html" aria-label="NAES-OAU home"><img class="logo" alt="NAES-OAU logo" src="logo.png"></a>
@@ -35,21 +37,31 @@ h2.t{margin:26px 0 8px;font-size:21px}
     <b>Sign in required</b><span>Sign in on the <a href="admin.html">Executive page</a> with your executive account, then return here. Only roles with payment access can use this page.</span>
   </div>
   <div id="app" style="display:none">
-    <div class="tbar" style="margin-top:20px"><span id="who" style="font-weight:600"></span><button class="btn alt" id="out" type="button">Sign Out</button></div>
+    <div class="tbar" style="margin-top:20px"><span id="who" style="font-weight:600"></span>
+      <span class="tbar"><small id="upd"></small><button class="btn alt sm" id="refresh" type="button">Refresh</button><button class="btn alt" id="out" type="button">Sign Out</button></span></div>
     <div class="msg" id="tmsg" role="status" style="margin-top:12px"></div>
     <div class="tstats">
       <div class="feat"><small>Awaiting verification</small><b id="pTotal">₦0</b><small id="pCount">0 payments</small></div>
       <div class="feat"><small>Approved this session</small><b id="aTotal">₦0</b><small id="aCount">0 payments</small></div>
     </div>
     <h2 class="t">Pending payments</h2>
-    <input id="q" type="search" placeholder="Search by name or matric number" aria-label="Search payments">
-    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Category</th><th>Amount</th><th>Submitted</th><th>Reference</th><th>Receipt</th><th>Action</th></tr></thead><tbody id="pRows"></tbody></table></div>
+    <input id="q" type="search" placeholder="Search by name, matric number or sender name" aria-label="Search payments">
+    <div class="scroll cards" style="margin-top:10px"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Category</th><th>Amount</th><th>Sender (bank name)</th><th>Submitted</th><th>Reference</th><th>Session</th><th>Receipt</th><th>Action</th></tr></thead><tbody id="pRows"></tbody></table></div>
     <div id="cashWrap">
       <h2 class="t">Record a cash payment</h2>
       <form id="cashForm" novalidate><label>Matric or registration number<input id="cashReg" autocomplete="off" placeholder="e.g. ERT/2022/041"></label><button class="btn" type="submit">Look up</button></form>
     </div>
     <h2 class="t">Handled payments</h2>
-    <div class="scroll"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Amount</th><th>Reference</th><th>Decision</th><th>Handled by</th><th>Decision date</th></tr></thead><tbody id="hRows"></tbody></table></div>
+    <div class="tbar" style="margin-bottom:10px">
+      <div class="hfilters">
+        <label>Decision<select id="hStatus"><option value="">All</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+        <label>From<input type="date" id="hFrom"></label>
+        <label>To<input type="date" id="hTo"></label>
+      </div>
+      <button class="btn alt" id="csv" type="button">Download CSV</button>
+    </div>
+    <div class="scroll cards"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Amount</th><th>Reference</th><th>Session</th><th>Decision</th><th>Reason</th><th>Handled by</th><th>Decision date</th></tr></thead><tbody id="hRows"></tbody></table></div>
+    <small id="hNote" style="display:block;margin-top:8px"></small>
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
