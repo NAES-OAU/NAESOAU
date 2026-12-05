@@ -65,5 +65,5 @@ $("statusBtn").addEventListener("click",async()=>{
   if(row&&row.locked){say("pmsg",LOCK,"err");return}
   if(!row){say("pmsg","We could not match this matric number and WhatsApp number.","err");return}
   const s=row.status;
-  say("pmsg",s==="approved"?"Dues confirmed. Thank you! Get your receipt on the Receipt page.":s==="pending"?"Receipt received. Waiting for approval.":s==="rejected"?"Your receipt was not accepted. Upload a clear receipt again.":"No receipt yet. You owe "+naira(row.amount_due)+".",s==="rejected"?"err":"ok");
+  say("pmsg",s==="approved"?"Dues confirmed. Thank you! Get your receipt on the Receipt page.":s==="pending"?"Receipt received. Waiting for approval.":s==="rejected"?"Your receipt was not accepted."+(row.reject_reason?" Reason: "+row.reject_reason+".":"")+" Upload a clear receipt again.":"No receipt yet. You owe "+naira(row.amount_due)+".",s==="rejected"?"err":"ok");
 });
