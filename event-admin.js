@@ -429,7 +429,7 @@
       row.insertCell().textContent = ticket.ticket_code || (ticket.has_ticket ? "Issued" : ticket.payment_status === "pending" ? "Awaiting approval" : "—");
       row.insertCell().textContent = ticket.checked_in_at ? dateText(ticket.checked_in_at) : "Not checked in";
       const action = row.insertCell();
-      if (ticket.payment_status === "pending" && ticket.receipt_path) {
+      if (ticket.payment_status === "pending") {
         const approve = document.createElement("button"); approve.className = "btn gold"; approve.type = "button"; approve.textContent = "Approve"; approve.onclick = () => reviewPayment(ticket, true); action.appendChild(approve);
         const reject = document.createElement("button"); reject.className = "btn danger"; reject.type = "button"; reject.textContent = "Reject"; reject.onclick = () => reviewPayment(ticket, false); action.appendChild(reject);
       } else if (ticket.payment_status === "pending") action.textContent = "Awaiting receipt";
@@ -449,9 +449,10 @@
 
   async function reviewPayment(ticket, approve) {
     const action = approve ? "approve" : "reject";
+    const noReceipt = !ticket.receipt_path;
     const prompt = approve
-      ? "Approve this payment only after confirming that the exact ticket amount has arrived in the NAES-OAU PalmPay account. Continue?"
-      : "Reject this payment receipt? The student will not receive a ticket QR code.";
+      ? (noReceipt ? "NO RECEIPT was uploaded for this ticket. " : "") + "Approve this payment only after confirming that the exact ticket amount has arrived in the NAES-OAU PalmPay account. Continue?"
+      : (noReceipt ? "No receipt was uploaded for this ticket. " : "") + "Reject this payment? The student will not receive a ticket QR code.";
     if (!confirm(prompt)) return;
     const { data, error } = await sb.rpc("naes_event_review_payment", { p_ticket_id: ticket.ticket_id || ticket.id, p_approve: approve });
     if (error) { msg("ticketMsg", safeError(error), "err"); return; }
