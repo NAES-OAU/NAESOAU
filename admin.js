@@ -93,6 +93,7 @@ async function loadSection(key){
     }else if(key==="exec"){
       say("dmsg","Loading executive accounts and activity…","ok");
       await Promise.all([loadExecs(),loadLog()]);say("dmsg","Executive administration is ready.","ok");
+    }else if(key==="settings"){await loadPromote()
     }else if(key==="overview"){await ext("overview")
     }else if(key==="finance"){await ext("finance")
     }else if(key==="comms"){await ext("comms")
@@ -432,5 +433,35 @@ async function loadLog(){
 $("logRefresh").addEventListener("click",loadLog);
 
 /* Already signed in on this device? Go straight to the dashboard. */
+/* Promote students: one move-up per session, using promote_preview() and promote_students(). */
+async function loadPromote(){
+  const allowed=can("promote");showEl("promoteBox",allowed);if(!allowed)return;
+  const [pv,st]=await Promise.all([sb.rpc("promote_preview"),sb.from("app_settings").select("key,value").in("key",["session","promoted_session"])]);
+  const body=$("promoteRows");body.textContent="";
+  if(pv.error){say("promoteMsg","Could not load the promotion preview.","err");return}
+  (pv.data||[]).forEach(r=>{
+    const tr=document.createElement("tr");
+    [r.level,r.students,r.becomes].forEach((v,i)=>{const c=document.createElement("td");c.textContent=v==null?"":v;if(i===1)c.className="num";tr.appendChild(c)});
+    body.appendChild(tr);
+  });
+  const m={};(st.data||[]).forEach(x=>{m[x.key]=x.value});
+  const done=!!m.promoted_session&&m.promoted_session===m.session;
+  $("promoteBtn").disabled=done;
+  $("promoteState").textContent=done?"Already promoted for "+m.session+".":"Not yet promoted for "+(m.session||"this session")+".";
+}
+$("promoteBtn").addEventListener("click",async()=>{
+  const typed=prompt("This moves every student up one level for "+(session||"the new session")+" and cannot be undone. Type PROMOTE to continue.");
+  if(typed===null)return;
+  if(typed.trim().toUpperCase()!=="PROMOTE"){say("promoteMsg","Cancelled. You must type PROMOTE exactly.","err");return}
+  $("promoteBtn").disabled=true;
+  const {data,error}=await sb.rpc("promote_students");
+  if(error){
+    const m=String(error.message||"");
+    say("promoteMsg",m.includes("ALREADY_PROMOTED")?"Students have already been promoted for this session.":m.includes("FORBIDDEN")?"You do not have permission to promote students.":"Could not promote students. Nothing was changed.","err");
+    await loadPromote();return;
+  }
+  say("promoteMsg","Done. "+data.moved+" students moved up for "+data.session+".","ok");
+  regs=[];loadedSections.delete("students");await loadPromote();
+});
 (async()=>{try{const {data}=await sb.auth.getSession();if(data.session)afterAuth()}catch(e){}})();
 

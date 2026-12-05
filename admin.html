@@ -246,6 +246,13 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
       <div id="secSettings" style="display:none">
         <label style="max-width:340px">Current Session<span style="display:flex;gap:8px"><input id="sessInput" placeholder="2026/2027"><button class="btn" id="sessSave" type="button">Save</button></span></label>
         <div class="bar"><button class="btn alt" id="clean" type="button">Clean Up Unused Files</button></div>
+        <div class="feat" id="promoteBox" style="margin-top:18px;display:none">
+          <b>Promote students to the next level</b>
+          <p class="hint">Do this once at the start of a new session, after you have saved the new session above. Every student moves up one level. 400 Level students are not moved (graduating).</p>
+          <div class="scroll"><table><thead><tr><th>Level now</th><th class="num">Students</th><th>Becomes</th></tr></thead><tbody id="promoteRows"></tbody></table></div>
+          <div class="bar"><button class="btn" id="promoteBtn" type="button">Promote students</button><small id="promoteState"></small></div>
+          <div class="msg" id="promoteMsg" role="status"></div>
+        </div>
       </div>
       <div id="secStudents" style="display:none">
         <h2 style="font-size:20px">Members &amp; Dues <span id="count"></span></h2>
