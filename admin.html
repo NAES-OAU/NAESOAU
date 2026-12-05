@@ -334,6 +334,9 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
  let saved="light";try{saved=localStorage.getItem("naes-theme-mode")||"light"}catch(e){}setTheme(saved);day.addEventListener("click",()=>setTheme("light"));night.addEventListener("click",()=>setTheme("dark"));
 })();
 </script>
+<script>(function(){function show(t){var m=document.getElementById("amsg");if(m){m.textContent=t;m.className="msg err"}}
+window.addEventListener("error",function(e){show("Page error: "+e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+"). Press Ctrl+F5; if it stays, send me this message.")});
+window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Page error: "+(r&&r.message?r.message:String(r))+". Press Ctrl+F5; if it stays, send me this message.")})})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" defer></script>
 <script src="common.js" defer></script>
 <script src="admin-ext.js" defer></script>
