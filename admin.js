@@ -60,7 +60,6 @@ function findDups(){
   return dup;
 }
 let activeSection="overview";
-let fbList=[];
 let loadedSections=new Set();
 const SECTION_IDS={overview:"secOverview",students:"secStudents",payments:"secPayments",feedback:"secFeedback",finance:"secFinance",comms:"secComms",exec:"secExec",settings:"secSettings"};
 const SECTION_OK={overview:()=>access.perms.length>0,students:()=>can("students_read"),payments:()=>can("payments_read"),feedback:()=>can("feedback_read"),finance:canFinance,comms:canComms,exec:()=>can("admins"),settings:()=>can("settings")};
