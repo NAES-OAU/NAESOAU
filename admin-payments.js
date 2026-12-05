@@ -14,6 +14,18 @@ const nm=r=>r.full_name||"(student removed)";
 const isPend=r=>r.status==="pending";
 const sum=f=>rows.filter(f).reduce((a,r)=>a+(r.amount_due||0),0);
 const plural=n=>n+" payment"+(n===1?"":"s");
+const normName=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+/* Possible duplicates: same sender name and amount as a DIFFERENT student within 30 days. */
+function dupNotes(r){
+  const n=normName(r.sender_name);if(n.length<3)return [];
+  const t=new Date(r.created_at).getTime(),out=[];
+  rows.forEach(o=>{
+    if(o.id===r.id||o.reg_no===r.reg_no||o.status==="rejected"||normName(o.sender_name)!==n||o.amount_due!==r.amount_due)return;
+    if(Math.abs(new Date(o.created_at).getTime()-t)>30*864e5)return;
+    out.push("Same sender and amount as "+nm(o)+" ("+o.reg_no+"), "+(TL[o.status]||o.status).toLowerCase()+" on "+dt(o.created_at).split(",")[0]);
+  });
+  return out.slice(0,3);
+}
 const hit=(r,q)=>!q||((r.full_name||"")+" "+r.reg_no+" "+(r.sender_name||"")).toUpperCase().includes(q);
 const ERR={FORBIDDEN:"You do not have permission for this.",NOT_PENDING:"Another executive has already handled this payment. The list has been refreshed.",REG_NOT_FOUND:"No student found with that number.",ALREADY_SUBMITTED:"This student already has a pending or approved payment this session."};
 const why=e=>{const m=String(e&&e.message||"");for(const k in ERR)if(m.includes(k))return ERR[k];return "Something went wrong. Try again."};
@@ -26,14 +38,15 @@ function handled(){
 }
 function render(){
   const pend=rows.filter(isPend),older=pend.filter(r=>!r.is_current),appr=rows.filter(r=>r.status==="approved"&&r.is_current);
-  put("tpPTotal",naira(sum(isPend)));put("tpPCount",plural(pend.length)+(older.length?" · "+older.length+" from earlier sessions":""));
+  const flags=new Map(pend.map(r=>[r.id,dupNotes(r)])),nFlag=pend.filter(r=>flags.get(r.id).length).length;
+  put("tpPTotal",naira(sum(isPend)));put("tpPCount",plural(pend.length)+(older.length?" · "+older.length+" from earlier sessions":"")+(nFlag?" · "+nFlag+" flagged":""));
   put("tpATotal",naira(sum(r=>r.status==="approved"&&r.is_current)));put("tpACount",plural(appr.length));
   const q=val("tpQ").trim().toUpperCase(),pb=$("tpPRows"),hb=$("tpHRows");pb.textContent="";hb.textContent="";
   const list=pend.filter(r=>hit(r,q)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   list.forEach(r=>{
     const tr=document.createElement("tr");
     cell(tr,nm(r),"Student");cell(tr,r.reg_no,"Matric No.");cell(tr,"Student Dues","Category");cell(tr,naira(r.amount_due),"Amount");
-    cell(tr,r.sender_name||"—","Sender");cell(tr,dt(r.created_at),"Submitted");cell(tr,recNo(r),"Reference");
+    {const sc=cell(tr,"","Sender"),w=document.createElement("div");w.textContent=r.sender_name||"—";(flags.get(r.id)||[]).forEach(n=>{const s=document.createElement("small");s.className="tp-warn";s.textContent="⚠ "+n;w.appendChild(s)});sc.appendChild(w)}cell(tr,dt(r.created_at),"Submitted");cell(tr,recNo(r),"Reference");
     cell(tr,(r.session||"—")+(r.is_current?"":" (earlier)"),"Session");
     const rc=cell(tr,"","Receipt");
     if(urls[r.receipt_path]){const a=document.createElement("a");a.href=urls[r.receipt_path];a.target="_blank";a.rel="noopener";a.textContent="View";rc.appendChild(a)}else rc.textContent=r.method==="cash"?"Cash":"Unavailable";
@@ -68,7 +81,8 @@ async function load(silent){
 async function decide(r,status){
   let reason=null;
   if(status==="approved"){
-    if(!confirm("Approve "+naira(r.amount_due)+" from "+nm(r)+" ("+r.reg_no+")? Check the First Bank account first."))return;
+    const notes=dupNotes(r);
+    if(!confirm((notes.length?"WARNING - possible duplicate:\n"+notes.join("\n")+"\n\n":"")+"Approve "+naira(r.amount_due)+" from "+nm(r)+" ("+r.reg_no+")? Check the First Bank account first."))return;
   }else{
     working=true;reason=prompt("Why are you rejecting "+nm(r)+"'s payment? The student will see this reason.");working=false;
     if(reason===null)return;reason=reason.trim();
@@ -100,6 +114,48 @@ on("tpCashForm","submit",async e=>{
   $("tpCashReg").value="";say("tpMsg","Cash payment recorded for "+s.out_name+".","ok");await load();
 });
 ["tpQ","tpHStatus","tpHFrom","tpHTo"].forEach(i=>on(i,"input",render));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function report(){
+  const w=window.open("","_blank");
+  if(!w){say("tpMsg","Allow pop-ups for this site, then try again.","err");return}
+  w.document.write("<p style='font-family:sans-serif'>Preparing report...</p>");
+  const decided=rows.filter(r=>!isPend(r));let list,label;
+  if(val("tpRepPeriod")==="session"){const cur=rows.find(r=>r.is_current);label="Session "+(cur&&cur.session?cur.session:"(current)");list=decided.filter(r=>r.is_current)}
+  else{
+    const mv=val("tpRepMonth")||(new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")),p=mv.split("-").map(Number);
+    const a=new Date(p[0],p[1]-1,1),b=new Date(p[0],p[1],1);
+    label=a.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+    list=decided.filter(r=>{const d=new Date(r.reviewed_at||r.created_at);return d>=a&&d<b});
+  }
+  let who="";try{const s=await sb.auth.getSession();who=s.data.session.user.email}catch(e){}
+  const appr=list.filter(r=>r.status==="approved").sort((x,y)=>new Date(x.reviewed_at||x.created_at)-new Date(y.reviewed_at||y.created_at));
+  const rej=list.filter(r=>r.status==="rejected"),pend=rows.filter(isPend);
+  const tot=a=>a.reduce((x,r)=>x+(r.amount_due||0),0),money=n=>esc(naira(n));
+  const cash=appr.filter(r=>r.method==="cash"),xfer=appr.filter(r=>r.method!=="cash");
+  const group=(arr,key)=>{const m=new Map();arr.forEach(r=>{const k=key(r)||"-";if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return [...m.entries()].sort((x,y)=>String(x[0]).localeCompare(String(y[0])))};
+  const byExec=group(list,r=>r.reviewed_by).map(([k,v])=>{const ap=v.filter(x=>x.status==="approved");return `<tr><td>${esc(k)}</td><td class="n">${ap.length}</td><td class="n">${money(tot(ap))}</td><td class="n">${v.length-ap.length}</td></tr>`}).join("")||`<tr><td colspan="4">No decisions in this period.</td></tr>`;
+  const byLevel=group(appr,r=>r.level).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.length}</td><td class="n">${money(tot(v))}</td></tr>`).join("")||`<tr><td colspan="3">No approved payments.</td></tr>`;
+  const apprRows=appr.map(r=>`<tr><td>${esc(dt(r.reviewed_at))}</td><td>${esc(nm(r))}</td><td>${esc(r.reg_no)}</td><td>${esc(r.level||"")}</td><td class="n">${money(r.amount_due)}</td><td>${r.method==="cash"?"Cash":"Transfer"}</td><td>${esc(recNo(r))}</td><td>${esc(r.reviewed_by||"")}</td></tr>`).join("")||`<tr><td colspan="8">No approved payments in this period.</td></tr>`;
+  const rejRows=rej.map(r=>`<tr><td>${esc(dt(r.reviewed_at))}</td><td>${esc(nm(r))}</td><td>${esc(r.reg_no)}</td><td class="n">${money(r.amount_due)}</td><td>${esc(r.reject_reason||"")}</td><td>${esc(r.reviewed_by||"")}</td></tr>`).join("")||`<tr><td colspan="6">None.</td></tr>`;
+  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NAES-OAU dues report - ${esc(label)}</title><style>body{font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#1e1458;margin:32px auto;max-width:960px;padding:0 20px}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px}small{color:#55507a}table{border-collapse:collapse;width:100%;margin-top:6px}th,td{padding:7px 9px;border-bottom:1px solid #ddd6c4;text-align:left;vertical-align:top}th{background:#f2eefb;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.sum td:first-child{font-weight:700}.sign{display:flex;gap:40px;margin-top:56px}.sign div{flex:1;border-top:1px solid #1e1458;padding-top:6px;font-size:12px}button{padding:9px 16px;border:0;border-radius:10px;background:#2a1a77;color:#fff;font-weight:700;cursor:pointer;margin-bottom:14px}@media print{button{display:none}body{margin:0 auto}}</style></head><body>
+<button id="pb" type="button">Print or save as PDF</button>
+<h1>NAES-OAU Dues Report</h1><small>${esc(label)} · Prepared ${esc(dt(new Date().toISOString()))}${who?" by "+esc(who):""}</small>
+<h2>Summary</h2><table class="sum"><tr><th></th><th class="n">Payments</th><th class="n">Amount</th></tr>
+<tr><td>Approved</td><td class="n">${appr.length}</td><td class="n">${money(tot(appr))}</td></tr>
+<tr><td>&nbsp;&nbsp;by bank transfer</td><td class="n">${xfer.length}</td><td class="n">${money(tot(xfer))}</td></tr>
+<tr><td>&nbsp;&nbsp;in cash</td><td class="n">${cash.length}</td><td class="n">${money(tot(cash))}</td></tr>
+<tr><td>Rejected</td><td class="n">${rej.length}</td><td class="n">${money(tot(rej))}</td></tr>
+<tr><td>Still awaiting verification (at the time of this report)</td><td class="n">${pend.length}</td><td class="n">${money(tot(pend))}</td></tr></table>
+<h2>Handled by</h2><table><tr><th>Executive</th><th class="n">Approved</th><th class="n">Approved amount</th><th class="n">Rejected</th></tr>${byExec}</table>
+<h2>Approved by level</h2><table><tr><th>Level</th><th class="n">Payments</th><th class="n">Amount</th></tr>${byLevel}</table>
+<h2>Approved payments</h2><table><tr><th>Approved on</th><th>Student</th><th>Matric No.</th><th>Level</th><th class="n">Amount</th><th>Method</th><th>Reference</th><th>Approved by</th></tr>${apprRows}</table>
+<h2>Rejected payments</h2><table><tr><th>Rejected on</th><th>Student</th><th>Matric No.</th><th class="n">Amount</th><th>Reason</th><th>Rejected by</th></tr>${rejRows}</table>
+<div class="sign"><div>Treasurer (name, signature, date)</div><div>President (name, signature, date)</div></div></body></html>`;
+  w.document.open();w.document.write(html);w.document.close();
+  const pb=w.document.getElementById("pb");if(pb)pb.addEventListener("click",()=>w.print());
+}
+on("tpRepBtn","click",report);
+(function(){const m=$("tpRepMonth");if(m){const d=new Date();m.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}})();
 on("tpCsv","click",csv);on("tpRefresh","click",()=>load());
 window.addEventListener("resize",layout);
 document.addEventListener("visibilitychange",()=>{const s=$("secPayments");if(!document.hidden&&s&&s.style.display!=="none"&&!working)load(true)});

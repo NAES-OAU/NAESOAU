@@ -86,7 +86,7 @@ body[data-theme="dark"] .scroll{border-color:#3d3a4c}body[data-theme="dark"] tab
 </style>
 
 <style id="admin-ext-ui">
-.tp-cards.as-cards thead{display:none}.tp-cards.as-cards table,.tp-cards.as-cards tbody,.tp-cards.as-cards tr,.tp-cards.as-cards td{display:block;width:100%}.tp-cards.as-cards tr{border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;margin:0 0 12px;padding:6px 2px}.tp-cards.as-cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.tp-cards.as-cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--adm-muted,#777287)}
+.tp-cards.as-cards thead{display:none}.tp-cards.as-cards table,.tp-cards.as-cards tbody,.tp-cards.as-cards tr,.tp-cards.as-cards td{display:block;width:100%}.tp-cards.as-cards tr{border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;margin:0 0 12px;padding:6px 2px}.tp-cards.as-cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.tp-cards.as-cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--adm-muted,#777287)}.tp-warn{display:block;margin-top:4px;color:#b3261e;font-size:12px;font-weight:700;line-height:1.4}body[data-theme="dark"] .tp-warn{color:#ffb4ab}
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:12px 0 18px}
 .ov-card{display:block;width:100%;text-align:left;padding:14px;border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;background:var(--adm-surface,#fff);color:var(--adm-ink,#21194a);text-decoration:none;cursor:pointer;font:inherit}
 .ov-card:hover{border-color:#8e6aba}.ov-card span{display:block;font-size:11px;font-weight:700;color:var(--adm-muted,#777287)}.ov-card b{display:block;margin-top:6px;font-size:24px;letter-spacing:-.03em}
@@ -289,6 +289,13 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
           <h3 class="fh">Record a cash payment</h3>
           <form id="tpCashForm" class="fform" novalidate><label>Matric or registration number<input id="tpCashReg" autocomplete="off" placeholder="e.g. ERT/2022/041"></label><div style="align-self:end"><button class="btn" type="submit">Look up</button></div></form>
         </div>
+        <h3 class="fh">Month-end report</h3>
+        <div class="fform">
+          <label>Report for<select id="tpRepPeriod"><option value="month">A month</option><option value="session">Current session</option></select></label>
+          <label>Month<input type="month" id="tpRepMonth"></label>
+          <div style="align-self:end"><button class="btn" type="button" id="tpRepBtn">Open printable report</button></div>
+        </div>
+        <small class="hint">Opens in a new tab. Choose Print, then Save as PDF, to keep or share it.</small>
         <h3 class="fh">Handled payments</h3>
         <div class="fform">
           <label>Decision<select id="tpHStatus"><option value="">All</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
