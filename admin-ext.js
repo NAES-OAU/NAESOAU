@@ -234,6 +234,7 @@
       if (a.status !== "published") btn(act, "Publish", false, () => setStatus(a, "published"));
       if (a.status === "published") btn(act, "Unpublish", true, () => setStatus(a, "draft"));
       if (a.status !== "archived") btn(act, "Archive", true, () => setStatus(a, "archived"));
+      btn(act, "Delete", true, () => deleteAnnouncement(a));
       body.appendChild(tr);
     });
     if (!an.list.length) { const tr = document.createElement("tr"); const c = cellTd(tr, "No announcements yet."); c.colSpan = 5; body.appendChild(tr); }
@@ -252,6 +253,14 @@
     const r = await sb.rpc("naes_announcement_set_status", { p_id: a.id, p_status: status });
     if (r.error || (r.data && r.data.ok === false)) { setMsg("anMsg", r.error ? friendly(r.error) : "Could not change status.", "err"); return; }
     setMsg("anMsg", "Announcement updated.", "ok"); await EXT.comms.load();
+  }
+  async function deleteAnnouncement(a) {
+    if (!confirm("Delete \"" + a.title + "\" permanently? This cannot be undone. To hide it but keep it, use Archive instead.")) return;
+    const r = await sb.rpc("naes_announcement_delete", { p_id: a.id });
+    if (r.error || (r.data && r.data.ok === false)) { setMsg("anMsg", r.error ? friendly(r.error) : r.data.message, "err"); return; }
+    if (a.image_path) sb.storage.from(BUCKET).remove([a.image_path]);
+    if (an.editing === a.id) resetAnnouncement();
+    await EXT.comms.load(); setMsg("anMsg", "Announcement deleted.", "ok");
   }
   async function saveAnnouncement(status) {
     const audience = $("anAudience").value, eventId = $("anEvent").value || null;
