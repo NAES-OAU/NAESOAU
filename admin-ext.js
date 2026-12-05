@@ -194,9 +194,31 @@
   }
 
   /* ---------------- Announcements ---------------- */
-  const an = { list: [], editing: null, events: [] };
+  const an = { list: [], editing: null, events: [], image: "" };
+  const BUCKET = "announcement-images";
+  const imgUrl = p => sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+  async function shrinkImage(f) {
+    if (f.size <= 1500000) return f;
+    try {
+      const bmp = await createImageBitmap(f), s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise(res => c.toBlob(b => res(b || f), "image/jpeg", 0.85));
+    } catch (e) { return f; }
+  }
+  async function uploadImage() {
+    const f = $("anImage").files[0]; if (!f) return null;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) throw new Error("Use a JPG, PNG or WebP image.");
+    const blob = await shrinkImage(f);
+    if (blob.size > 2 * 1024 * 1024) throw new Error("That image is still over 2 MB. Choose a smaller one.");
+    const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
+    const path = crypto.randomUUID() + "." + ext;
+    const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false });
+    if (up.error) throw new Error("Could not upload the graphic. " + friendly(up.error));
+    return path;
+  }
   function resetAnnouncement() {
-    an.editing = null; $("anForm").reset(); $("anEventWrap").style.display = "none"; setMsg("anMsg", "");
+    an.editing = null; an.image = ""; $("anForm").reset(); $("anEventWrap").style.display = "none"; $("anImagePrev").style.display = "none"; $("anImg").removeAttribute("src"); setMsg("anMsg", "");
     $("anPublish").textContent = "Publish";
   }
   function renderAnnouncements() {
@@ -204,6 +226,7 @@
     an.list.forEach(a => {
       const tr = document.createElement("tr");
       const t = cellTd(tr, (a.pinned ? "📌 " : "") + a.title); t.style.whiteSpace = "normal"; t.style.minWidth = "200px";
+      if (a.image_path) { const im = document.createElement("img"); im.src = imgUrl(a.image_path); im.alt = ""; im.style.cssText = "display:block;width:72px;height:44px;object-fit:cover;border-radius:6px;margin-bottom:6px"; t.prepend(im); }
       cellTd(tr, a.audience === "all" ? "Everyone" : a.audience === "members" ? "Members" : "Event: " + (a.event_title || ""));
       cellTd(tr, a.status === "published" ? "Live" : a.status === "draft" ? "Draft" : "Archived"); cellTd(tr, dshort(a.created_at));
       const act = cellTd(tr, "");
@@ -220,6 +243,8 @@
     an.editing = a.id; $("anTitle").value = a.title; $("anBody").value = a.body; $("anAudience").value = a.audience;
     $("anEventWrap").style.display = a.audience === "event" ? "" : "none"; $("anEvent").value = a.event_id || "";
     $("anPinned").checked = !!a.pinned; $("anExpires").value = toLocalInput(a.expires_at);
+    an.image = a.image_path || ""; $("anImgRemove").checked = false; $("anImage").value = "";
+    if (an.image) { $("anImg").src = imgUrl(an.image); $("anImagePrev").style.display = ""; } else { $("anImagePrev").style.display = "none"; }
     $("anPublish").textContent = "Update & publish"; setMsg("anMsg", "Editing: " + a.title, "ok");
     $("anForm").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -231,10 +256,16 @@
   async function saveAnnouncement(status) {
     const audience = $("anAudience").value, eventId = $("anEvent").value || null;
     const expires = $("anExpires").value ? new Date($("anExpires").value).toISOString() : null;
+    let imagePath = null, uploaded = null;
+    try { uploaded = await uploadImage(); } catch (e) { setMsg("anMsg", e.message, "err"); return; }
+    if (uploaded) imagePath = uploaded; else if ($("anImgRemove").checked) imagePath = "";
     const r = await sb.rpc("naes_announcement_save", { p_id: an.editing, p_title: $("anTitle").value, p_body: $("anBody").value,
-      p_audience: audience, p_event_id: audience === "event" ? eventId : null, p_pinned: $("anPinned").checked, p_status: status, p_expires_at: expires });
+      p_audience: audience, p_event_id: audience === "event" ? eventId : null, p_pinned: $("anPinned").checked, p_status: status, p_expires_at: expires, p_image_path: imagePath });
+    if (r.error || (r.data && r.data.ok === false)) { if (uploaded) sb.storage.from(BUCKET).remove([uploaded]); }
     if (r.error || (r.data && r.data.ok === false)) { setMsg("anMsg", r.error ? friendly(r.error) : r.data.message, "err"); return; }
-    const message = r.data.message; resetAnnouncement(); await EXT.comms.load(); setMsg("anMsg", message, "ok");
+    const message = r.data.message;
+    if (an.image && imagePath !== null && imagePath !== an.image) sb.storage.from(BUCKET).remove([an.image]);
+    resetAnnouncement(); await EXT.comms.load(); setMsg("anMsg", message, "ok");
   }
   EXT.comms = {
     async load() {
@@ -277,6 +308,11 @@
     $("anPublish").addEventListener("click", () => saveAnnouncement("published"));
     $("anDraft").addEventListener("click", () => saveAnnouncement("draft"));
     $("anClear").addEventListener("click", resetAnnouncement);
+    $("anImage").addEventListener("change", () => {
+      const f = $("anImage").files[0];
+      if (!f) { $("anImagePrev").style.display = an.image ? "" : "none"; if (an.image) $("anImg").src = imgUrl(an.image); return; }
+      $("anImg").src = URL.createObjectURL(f); $("anImagePrev").style.display = ""; $("anImgRemove").checked = false;
+    });
     $("fbSearch").addEventListener("input", () => renderFeedback());
     $("fbExport").addEventListener("click", exportFeedback);
   });

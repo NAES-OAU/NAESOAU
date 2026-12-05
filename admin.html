@@ -232,6 +232,8 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
         <form id="anForm" class="fform" novalidate>
           <label class="wide">Title<input id="anTitle" maxlength="150" required></label>
           <label class="wide">Message<textarea id="anBody" maxlength="2000" rows="4" required></textarea></label>
+          <label class="wide">Graphic (optional)<input id="anImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="hint">JPG, PNG or WebP. Large photos are resized automatically.</small></label>
+          <div class="wide" id="anImagePrev" style="display:none"><img id="anImg" alt="Graphic preview" style="display:block;max-width:260px;max-height:180px;border-radius:12px;border:1px solid #ded9eb;margin-bottom:8px"><label class="chk"><input type="checkbox" id="anImgRemove"> Remove this graphic</label></div>
           <label>Audience<select id="anAudience"><option value="all">Everyone</option><option value="members">Registered members (portal)</option><option value="event">One event</option></select></label>
           <label id="anEventWrap" style="display:none">Event<select id="anEvent"><option value="">Choose an event</option></select></label>
           <label>Expires (optional)<input id="anExpires" type="datetime-local"></label>
