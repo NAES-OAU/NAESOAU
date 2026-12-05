@@ -199,9 +199,9 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
         <div id="finMsg" class="msg" role="status"></div>
         <div id="fPanelSummary">
           <div id="finCards" class="ov-grid"></div>
-          <h3 class="fh">By event</h3><div class="scroll"><table><thead><tr><th>Event</th><th>Paid tickets</th><th>Ticket revenue</th><th>Other income</th><th>Expenses</th><th>Net</th><th>Pending</th></tr></thead><tbody id="finEvents"></tbody></table></div>
-          <h3 class="fh">Last 12 months</h3><div class="scroll"><table><thead><tr><th>Month</th><th>Dues</th><th>Events</th><th>Other income</th><th>Expenses</th><th>Net</th></tr></thead><tbody id="finMonthly"></tbody></table></div>
-          <h3 class="fh">Other income and expenses by category</h3><div class="scroll"><table><thead><tr><th>Type</th><th>Category</th><th>Entries</th><th>Total</th></tr></thead><tbody id="finCats"></tbody></table></div>
+          <h3 class="fh">By event</h3><div class="scroll"><table><thead><tr><th>Event</th><th class="num">Paid tickets</th><th class="num">Ticket revenue</th><th class="num">Other income</th><th class="num">Expenses</th><th class="num">Net</th><th class="num">Pending</th></tr></thead><tbody id="finEvents"></tbody></table></div>
+          <h3 class="fh">Last 12 months</h3><div class="scroll"><table><thead><tr><th>Month</th><th class="num">Dues</th><th class="num">Events</th><th class="num">Other income</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead><tbody id="finMonthly"></tbody></table></div>
+          <h3 class="fh">Other income and expenses by category</h3><div class="scroll"><table><thead><tr><th>Type</th><th>Category</th><th class="num">Entries</th><th class="num">Total</th></tr></thead><tbody id="finCats"></tbody></table></div>
         </div>
         <div id="fPanelLedger" style="display:none">
           <form id="finForm" class="fform" novalidate>
@@ -214,12 +214,12 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
             <label class="wide">Description<input id="finDesc" maxlength="300" placeholder="What was this for?" required></label>
             <div class="wide"><button class="btn" type="submit" id="finSave">Record entry</button></div>
           </form>
-          <div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Event</th><th>Amount</th><th>Action</th></tr></thead><tbody id="finLedger"></tbody></table></div>
+          <div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Event</th><th class="num">Amount</th><th>Action</th></tr></thead><tbody id="finLedger"></tbody></table></div>
         </div>
         <div id="fPanelRecon" style="display:none">
           <p class="hint">Tick payments off against the First Bank statement. Approved dues and event-ticket payments appear here until reconciled.</p>
           <div class="fform"><label>Show<select id="reKind"><option value="dues">Dues payments</option><option value="ticket">Event ticket payments</option></select></label><label>Filter<select id="reOpen"><option value="1">Not yet reconciled</option><option value="0">All approved</option></select></label></div>
-          <div class="scroll"><table><thead><tr><th>Date</th><th>Name</th><th>Matric / code</th><th>Amount</th><th>Method / event</th><th>Status</th><th>Action</th></tr></thead><tbody id="reRows"></tbody></table></div>
+          <div class="scroll"><table><thead><tr><th>Date</th><th>Name</th><th>Matric / code</th><th class="num">Amount</th><th>Method / event</th><th>Status</th><th>Action</th></tr></thead><tbody id="reRows"></tbody></table></div>
         </div>
         <div id="fPanelReports" style="display:none">
           <p class="hint">CSV files open in Excel or Google Sheets. Ticket codes and receipt images are never included.</p>
