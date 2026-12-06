@@ -476,7 +476,7 @@ $("raSave").addEventListener("click",async()=>{
   $("raSave").disabled=true;
   for(const x of changed){
     const r=await sb.rpc("naes_role_access_set",{p_role:x.role,p_perms:roles[x.role]||[]});
-    if(r.error||(r.data&&r.data.ok===false)){say("raMsg",(r.data&&r.data.message)||"Could not save changes for "+(ROLES[x.role]||x.role)+".","err");$("raSave").disabled=false;await loadRoleAccess();return}
+    if(r.error||(r.data&&r.data.ok===false)){say("raMsg",(r.data&&r.data.message)||"Could not save changes for "+(ROLES[x.role]||x.role)+(r.error&&r.error.message?": "+r.error.message:"")+".","err");$("raSave").disabled=false;await loadRoleAccess();return}
   }
   say("raMsg","Saved. People with these roles will see the changes the next time they sign in or refresh.","ok");
   $("raSave").disabled=false;await loadRoleAccess();
