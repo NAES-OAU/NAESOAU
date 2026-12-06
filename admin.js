@@ -92,7 +92,7 @@ async function loadSection(key){
       const fb=await fetchAll("feedback");if(fb.error)throw fb.error;renderFeedback(fb.data||[]);say("dmsg","Speak Up messages are ready.","ok");
     }else if(key==="exec"){
       say("dmsg","Loading executive accounts and activity…","ok");
-      await Promise.all([loadExecs(),loadLog()]);say("dmsg","Executive administration is ready.","ok");
+      await Promise.all([loadExecs(),loadLog(),loadRoleAccess()]);say("dmsg","Executive administration is ready.","ok");
     }else if(key==="settings"){await loadPromote()
     }else if(key==="overview"){await ext("overview")
     }else if(key==="finance"){await ext("finance")
@@ -103,6 +103,10 @@ async function loadSection(key){
 }
 async function loadAdmin(){
   access={role:"",perms:[]};
+  /* 2-step sign-in: if this account has a verified authenticator, ask for the code before anything loads. */
+  try{const lv=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(lv.data&&lv.data.nextLevel==="aal2"&&lv.data.currentLevel!=="aal2"){showEl("login",false);showEl("data",false);showEl("mfaForm",true);return}
+  }catch(e){}
   const acc=await sb.rpc("my_access");
   const row=first(acc.data);
   if(acc.error||!row||typeof row.role!=="string"||!Array.isArray(row.perms)){
@@ -433,6 +437,50 @@ async function loadLog(){
 $("logRefresh").addEventListener("click",loadLog);
 
 /* Already signed in on this device? Go straight to the dashboard. */
+/* Access by Role: The General ticks what each role can do (stored in role_access). */
+const PERM_LABELS=[["students_read","View members & dues","Members & Dues list"],["students_write","Edit members","Change or delete member records"],["payments_read","View payments","See dues payments"],["payments_write","Approve payments","Approve, reject, record cash"],["finance_read","View finance","Finance summary and ledger"],["finance_write","Record income & expenses","Add or void ledger entries"],["feedback_read","Read Speak Up","Member messages"],["feedback_write","Manage Speak Up","Reply, resolve and export"],["comms_write","Post announcements","Create and publish notices"],["event_payments_review","Review event payments","Approve or reject ticket payments"],["settings","Portal settings","Session and clean-up"],["promote","Promote students","Move everyone up a level"]];
+const PERM_PAIRS={students_write:"students_read",payments_write:"payments_read",finance_write:"finance_read",feedback_write:"feedback_read"};
+let raData=[];
+async function loadRoleAccess(){
+  const r=await sb.rpc("naes_role_access_list");
+  const head=$("raHead"),body=$("raRows");head.textContent="";body.textContent="";
+  if(r.error){say("raMsg","Could not load role access.","err");return}
+  raData=(r.data||[]).filter(x=>x.role!=="generals");
+  const hr=document.createElement("tr");
+  ["What they can do"].concat(raData.map(x=>ROLES[x.role]||x.role)).forEach((t,i)=>{const th=document.createElement("th");th.textContent=t;if(i)th.style.textAlign="center";hr.appendChild(th)});
+  head.appendChild(hr);
+  PERM_LABELS.forEach(l=>{
+    const tr=document.createElement("tr"),t0=document.createElement("td"),b=document.createElement("b"),s=document.createElement("small");
+    b.textContent=l[1];s.textContent=l[2];s.style.display="block";t0.appendChild(b);t0.appendChild(s);tr.appendChild(t0);
+    raData.forEach(x=>{
+      const td=document.createElement("td"),cb=document.createElement("input");
+      cb.type="checkbox";cb.checked=(x.perms||[]).includes(l[0]);cb.dataset.role=x.role;cb.dataset.perm=l[0];
+      cb.setAttribute("aria-label",l[1]+" for "+(ROLES[x.role]||x.role));td.style.textAlign="center";td.appendChild(cb);tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+$("raRows").addEventListener("change",e=>{
+  const cb=e.target;if(!cb||!cb.dataset||!cb.dataset.perm)return;
+  const find=p=>document.querySelector('#raRows input[data-role="'+cb.dataset.role+'"][data-perm="'+p+'"]');
+  if(cb.checked&&PERM_PAIRS[cb.dataset.perm]){const rd=find(PERM_PAIRS[cb.dataset.perm]);if(rd)rd.checked=true}
+  if(!cb.checked){Object.keys(PERM_PAIRS).forEach(w=>{if(PERM_PAIRS[w]===cb.dataset.perm){const wr=find(w);if(wr)wr.checked=false}})}
+});
+$("raSave").addEventListener("click",async()=>{
+  const roles={};
+  document.querySelectorAll("#raRows input[type=checkbox]").forEach(cb=>{roles[cb.dataset.role]=roles[cb.dataset.role]||[];if(cb.checked)roles[cb.dataset.role].push(cb.dataset.perm)});
+  const managed=PERM_LABELS.map(l=>l[0]);
+  const changed=raData.filter(x=>(x.perms||[]).filter(p=>managed.includes(p)).sort().join()!==(roles[x.role]||[]).slice().sort().join());
+  if(!changed.length){say("raMsg","No changes to save.","ok");return}
+  if(!confirm("Save access changes for: "+changed.map(x=>ROLES[x.role]||x.role).join(", ")+"?"))return;
+  $("raSave").disabled=true;
+  for(const x of changed){
+    const r=await sb.rpc("naes_role_access_set",{p_role:x.role,p_perms:roles[x.role]||[]});
+    if(r.error||(r.data&&r.data.ok===false)){say("raMsg",(r.data&&r.data.message)||"Could not save changes for "+(ROLES[x.role]||x.role)+".","err");$("raSave").disabled=false;await loadRoleAccess();return}
+  }
+  say("raMsg","Saved. People with these roles will see the changes the next time they sign in or refresh.","ok");
+  $("raSave").disabled=false;await loadRoleAccess();
+});
 /* Promote students: one move-up per session, using promote_preview() and promote_students(). */
 async function loadPromote(){
   const allowed=can("promote");showEl("promoteBox",allowed);if(!allowed)return;
