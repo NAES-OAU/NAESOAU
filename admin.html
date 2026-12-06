@@ -328,6 +328,11 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
         </form>
         <div class="msg" id="xmsg" role="status" style="margin-top:12px"></div>
         <div class="scroll"><table><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>2-Step</th><th>2-Step Required</th><th>Last Sign-In</th><th>Action</th></tr></thead><tbody id="execRows"></tbody></table></div>
+        <h2 style="font-size:20px">Access by Role</h2>
+        <p class="hint">Tick what each role can see and do. Changes apply to everyone with that role the next time they sign in or refresh. The General always has full access. Ticking an editing right also ticks the matching viewing right.</p>
+        <div class="msg" id="raMsg" role="status"></div>
+        <div class="scroll"><table><thead id="raHead"></thead><tbody id="raRows"></tbody></table></div>
+        <div class="bar"><button class="btn" id="raSave" type="button">Save Access Changes</button></div>
         <h2 style="font-size:20px">Activity Log <button class="btn alt sm" id="logRefresh" type="button">Refresh</button></h2>
         <div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="logRows"></tbody></table></div>
         </div>
