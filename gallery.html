@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1a77">
+<title>Gallery – NAES-OAU</title>
+<meta name="description" content="Photos and videos from NAES-OAU activities and events.">
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="naes-theme.css">
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px}
+.tile{position:relative;aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);cursor:pointer}
+.tile img{display:block;width:100%;height:100%;object-fit:cover}
+.tile .badge{position:absolute;top:8px;right:8px;padding:2px 9px;border-radius:999px;background:rgba(15,10,40,.72);color:#fff;font-size:12px;font-weight:700}
+.tile .none{display:grid;place-items:center;width:100%;height:100%;font-size:34px;color:var(--muted)}
+.tile:focus-visible,.gbtn:focus-visible{outline:3px solid var(--gold,#d9b04a);outline-offset:2px}
+.gmore{display:block;margin:22px auto 0}
+dialog.view{width:min(920px,96vw);max-height:94vh;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}
+dialog.view::backdrop{background:rgba(10,8,25,.78)}
+.vbody{display:grid;gap:12px;max-height:94vh;overflow:auto;padding:14px}
+.vbar{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.vmedia img,.vmedia video{display:block;max-width:100%;max-height:66vh;margin:0 auto;border-radius:12px;background:#000}
+.vcap{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+.vdate{color:var(--muted);font-size:13px;font-weight:700}
+</style></head><body>
+<header>
+  <a href="index.html" aria-label="NAES-OAU home"><img class="logo" alt="NAES-OAU logo" src="logo.png"></a>
+  <a class="brand" href="index.html"><b>NAES-OAU</b><small>Entrepreneurship Students · Ile-Ife</small></a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="menu" aria-label="Pages"><div class="drawer-top"><b>Menu</b><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div><div class="drawer-foot" id="menuWho"></div></nav>
+<main class="wrap">
+  <h1 style="margin:28px 0 6px">Gallery</h1>
+  <p class="hint">Photos and videos from NAES-OAU activities and events.</p>
+  <div class="gal" id="grid" aria-live="polite"></div>
+  <p class="hint" id="empty" style="display:none">New photos and videos will appear here soon.</p>
+  <button class="btn alt gmore gbtn" id="more" type="button" style="display:none">Load more</button>
+</main>
+<dialog class="view" id="dlg" aria-label="Gallery viewer"><div class="vbody">
+  <div class="vbar"><span class="vdate" id="vdate"></span><span><button class="btn alt sm gbtn" id="vprev" type="button" aria-label="Previous">&lsaquo;</button> <small id="vcount"></small> <button class="btn alt sm gbtn" id="vnext" type="button" aria-label="Next">&rsaquo;</button> <button class="btn sm gbtn" id="vclose" type="button">Close</button></span></div>
+  <div class="vmedia" id="vmedia"></div>
+  <p class="vcap" id="vcap"></p>
+</div></dialog>
+<script src="gallery.js"></script>
+<script src="menu.js"></script>
+</body></html>

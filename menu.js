@@ -6,7 +6,7 @@
   var GROUPS=[
     ["",[["index","Home","⌂"],["welcome","Welcome","☺"],["about","About","ⓘ"]]],
     ["Students",[["register","Register","✎"],["pay","Pay Dues","₦"],["receipt","Receipt","▤"],["verify","Verify Receipt","✓"]]],
-    ["Community",[["events","Events & Tickets","🎟"],["speak","Speak Up","✉"]]]
+    ["Community",[["events","Events & Tickets","🎟"],["gallery","Gallery","🖼"],["speak","Speak Up","✉"]]]
   ];
   var EXEC=/^(admin|event-admin|treasurer)$/.test(path);
   if(EXEC)GROUPS.push(["Executives",[["admin","Executive Workspace","▦"],["event-admin","Event Management","▣"],["treasurer","Treasurer","₦"]]]);
