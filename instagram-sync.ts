@@ -1,13 +1,13 @@
 // Supabase Edge Function: instagram-sync
 // Copies the association's Instagram photos and videos into Supabase Storage so the website can show
 // them directly (no links to Instagram). Run every 30 minutes by the schedule in naes-instagram.sql.
-// Secrets: SYNC_SECRET (required). Optional: IG_VERSION (default v26.0), MAX_POSTS (48, max 100),
+// Secrets: SYNC_SECRET (required). Optional: IG_VERSION (default v26.0), IG_USER_ID, MAX_POSTS (48, max 100),
 // MAX_NEW_PER_RUN (6), MAX_VIDEO_MB (25). SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are automatic.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const BUCKET = "instagram-media";
-const IG = "https://graph.instagram.com";
+const GRAPH = "https://graph.facebook.com";
 const MAX_POSTS = Math.min(100, Number(env("MAX_POSTS") || 48));
 const MAX_NEW = Number(env("MAX_NEW_PER_RUN") || 6);
 const MAX_VIDEO = Number(env("MAX_VIDEO_MB") || 25) * 1024 * 1024;
@@ -23,29 +23,22 @@ Deno.serve(async (req) => {
   const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
   const log: string[] = [];
 
-  // 1. Access token (60-day token, refreshed automatically when under 20 days are left)
-  const { data: tk } = await sb.from("naes_instagram_token").select("access_token, expires_at").eq("id", 1).maybeSingle();
+  // 1. Access token (the Business Integration System User token from Meta's "API setup with Unified login")
+  const { data: tk } = await sb.from("naes_instagram_token").select("access_token").eq("id", 1).maybeSingle();
   if (!tk?.access_token) return json({ error: "No Instagram token saved yet" }, 500);
-  let token: string = tk.access_token;
-  const exp = tk.expires_at ? new Date(tk.expires_at).getTime() : 0;
-  if (!exp || exp - Date.now() < 20 * 864e5) {
-    const r = await fetch(`${IG}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`);
-    if (r.ok) {
-      const j = await r.json();
-      token = j.access_token;
-      await sb.from("naes_instagram_token").update({
-        access_token: token,
-        expires_at: new Date(Date.now() + (j.expires_in || 5184000) * 1000).toISOString(),
-        refreshed_at: new Date().toISOString(),
-      }).eq("id", 1);
-      log.push("token refreshed");
-    } else log.push("token refresh skipped (" + r.status + ")");
-  }
-
-  // 2. Latest posts
-  const fields = "id,caption,media_type,media_url,thumbnail_url,timestamp,children{id,media_type,media_url,thumbnail_url}";
+  const token: string = tk.access_token;
   const ver = env("IG_VERSION") || "v26.0";
-  const res = await fetch(`${IG}/${ver}/me/media?fields=${encodeURIComponent(fields)}&limit=${MAX_POSTS}&access_token=${encodeURIComponent(token)}`);
+
+  // 2. Which Instagram account, then its latest posts
+  let igId = env("IG_USER_ID");
+  if (!igId) {
+    const a = await fetch(`${GRAPH}/${ver}/me/assigned_instagram_accounts?access_token=${encodeURIComponent(token)}`);
+    if (!a.ok) { console.error("Account lookup failed", a.status); return json({ error: "Could not find the Instagram account. The token may have expired.", status: a.status }, 502); }
+    igId = String((await a.json()).data?.[0]?.id ?? "");
+    if (!igId) return json({ error: "No Instagram account is shared with this token" }, 502);
+  }
+  const fields = "id,caption,media_type,media_url,thumbnail_url,timestamp,children{id,media_type,media_url,thumbnail_url}";
+  const res = await fetch(`${GRAPH}/${ver}/${igId}/media?fields=${encodeURIComponent(fields)}&limit=${MAX_POSTS}&access_token=${encodeURIComponent(token)}`);
   if (!res.ok) { console.error("Instagram list failed", res.status); return json({ error: "Instagram request failed", status: res.status }, 502); }
   const posts: any[] = (await res.json()).data ?? [];
 
