@@ -175,6 +175,7 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
           <button type="button" class="rail-link" data-section="payments" id="navPayments"><span>✔</span><span><b>Payments</b><small>Verify student dues</small></span></button>
           <button type="button" class="rail-link" data-section="feedback" id="navFeedback"><span>✉</span><span><b>Speak Up</b><small>Member messages</small></span></button>
           <button type="button" class="rail-link" data-section="finance" id="navFinance"><span>₦</span><span><b>Finance</b><small>Income, expenses, reconciliation</small></span></button>
+          <button type="button" class="rail-link" data-section="audit" id="navAudit"><span>◎</span><span><b>Audit</b><small>Review receipts and records</small></span></button>
           <button type="button" class="rail-link" data-section="comms" id="navComms"><span>✎</span><span><b>Announcements</b><small>Student notices and updates</small></span></button>
           <button type="button" class="rail-link" data-section="exec" id="navExec"><span>♙</span><span><b>Executive Accounts</b><small>Roles and access</small></span></button>
           <button type="button" class="rail-link" data-section="settings" id="navSettings"><span>⚙</span><span><b>Settings</b><small>Portal controls</small></span></button>
@@ -212,9 +213,11 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
             <label>Date<input id="finDate" type="date"></label>
             <label>Event (optional)<select id="finEvent"><option value="">Not linked to an event</option></select></label>
             <label class="wide">Description<input id="finDesc" maxlength="300" placeholder="What was this for?" required></label>
+            <label class="wide">Receipt or invoice (JPG, PNG, WebP or PDF, up to 5 MB)<input id="finReceipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small class="hint">Attach proof for every expense so the auditors can verify it. You can also attach it later from the list below.</small></label>
             <div class="wide"><button class="btn" type="submit" id="finSave">Record entry</button></div>
           </form>
-          <div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Event</th><th class="num">Amount</th><th>Action</th></tr></thead><tbody id="finLedger"></tbody></table></div>
+          <div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Event</th><th class="num">Amount</th><th>Receipt</th><th>Audit</th><th>Action</th></tr></thead><tbody id="finLedger"></tbody></table></div>
+          <input id="finAttach" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none" tabindex="-1" aria-hidden="true">
         </div>
         <div id="fPanelRecon" style="display:none">
           <p class="hint">Tick payments off against the First Bank statement. Approved dues and event-ticket payments appear here until reconciled.</p>
@@ -224,6 +227,29 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
         <div id="fPanelReports" style="display:none">
           <p class="hint">CSV files open in Excel or Google Sheets. Ticket codes and receipt images are never included.</p>
           <div class="actions-row"><button class="btn sm" type="button" data-report="monthly">Monthly summary</button><button class="btn sm" type="button" data-report="events">Event income &amp; expenses</button><button class="btn sm" type="button" data-report="ledger">Income &amp; expense ledger</button><button class="btn sm" type="button" data-report="recon">Reconciliation list (current view)</button></div>
+        </div>
+      </div>
+      <div id="secAudit" style="display:none">
+        <h2 style="font-size:20px">Audit</h2>
+        <p class="hint">Read-only review of income, expenses, receipts and activity. Mark each ledger entry Verified, or raise a Query with a note that the Treasurer will see. Receipts open in a new tab.</p>
+        <div class="ftabs"><button type="button" class="btn sm" data-atab="ledger">Ledger review</button><button type="button" class="btn sm alt" data-atab="log">Activity log</button><button type="button" class="btn sm alt" id="auRefresh">Refresh</button></div>
+        <div class="msg" id="auMsg" role="status"></div>
+        <div id="auLedger">
+          <div class="ov-grid" id="auCards"></div>
+          <div class="fform">
+            <label>Show<select id="auFilter"><option value="all">All entries</option><option value="no_receipt">Missing a receipt</option><option value="unreviewed">Not yet reviewed</option><option value="query">Open queries</option><option value="verified">Verified</option><option value="voided">Voided</option></select></label>
+            <label>Search<input id="auSearch" type="search" placeholder="Category, description or who recorded it"></label>
+            <div style="align-self:end"><button class="btn alt" id="auCsv" type="button">Download CSV</button></div>
+          </div>
+          <div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th class="num">Amount</th><th>Recorded by</th><th>Receipt</th><th>Audit</th><th>Action</th></tr></thead><tbody id="auRows"></tbody></table></div>
+        </div>
+        <div id="auLog" style="display:none">
+          <div class="fform">
+            <label>Action contains<input id="alAction" placeholder="e.g. finance, payment, role"></label>
+            <label>From<input id="alFrom" type="date"></label><label>To<input id="alTo" type="date"></label>
+            <div style="align-self:end"><button class="btn" id="alApply" type="button">Show</button></div>
+          </div>
+          <div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="alRows"></tbody></table></div>
         </div>
       </div>
       <div id="secComms" style="display:none">

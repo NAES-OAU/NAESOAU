@@ -122,6 +122,25 @@
     if (!arr(o.entries).length) { const tr = document.createElement("tr"); const c = cellTd(tr, "No manual entries yet."); c.colSpan = 4; ct.appendChild(tr); }
   }
 
+  async function openReceipt(path, msgId) {
+    const w = window.open("about:blank", "_blank");
+    if (!w) { setMsg(msgId || "finMsg", "Allow pop-ups for this site to open receipts.", "err"); return; }
+    const { data, error } = await sb.storage.from("finance-receipts").createSignedUrl(path, 300);
+    if (error || !data || !data.signedUrl) { w.close(); setMsg(msgId || "finMsg", "Could not open the receipt.", "err"); return; }
+    w.location.href = data.signedUrl;
+  }
+  let attachTarget = null;
+  function attachReceipt(x) { attachTarget = x; $("finAttach").value = ""; $("finAttach").click(); }
+  async function uploadFinanceReceipt(f) {
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)) throw new Error("Use a JPG, PNG, WebP or PDF file.");
+    const blob = f.type.startsWith("image/") ? await shrinkImage(f) : f;
+    if (blob.size > 5 * 1024 * 1024) throw new Error("That file is over 5 MB. Choose a smaller one.");
+    const ext = blob.type === "application/pdf" ? "pdf" : blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
+    const path = crypto.randomUUID() + "." + ext;
+    const up = await sb.storage.from("finance-receipts").upload(path, blob, { contentType: blob.type, upsert: false });
+    if (up.error) throw new Error("Could not upload the receipt. " + friendly(up.error));
+    return path;
+  }
   function renderLedger() {
     const body = clear("finLedger");
     fin.entries.forEach(x => {
@@ -129,11 +148,16 @@
       cellTd(tr, dshort(x.entry_date)); cellTd(tr, x.entry_type === "income" ? "Income" : "Expense"); cellTd(tr, x.category);
       const dc = cellTd(tr, x.description + (x.voided ? " (VOIDED: " + (x.void_reason || "") + ")" : "")); dc.style.whiteSpace = "normal"; dc.style.minWidth = "200px";
       cellTd(tr, x.event_title || "—"); cellTd(tr, money(x.amount), "num");
+      const rc = cellTd(tr, "");
+      if (x.receipt_path) btn(rc, "View", true, () => openReceipt(x.receipt_path, "finMsg"));
+      else if (canFinanceWrite() && !x.voided) btn(rc, "Attach", false, () => attachReceipt(x));
+      else rc.textContent = "—";
+      const au = cellTd(tr, x.audit_status === "verified" ? "✔ Verified" : x.audit_status === "query" ? "? Query: " + (x.audit_note || "") : "—"); au.style.whiteSpace = "normal";
       const a = cellTd(tr, "");
       if (canFinanceWrite() && !x.voided) btn(a, "Void", true, () => voidEntry(x));
       body.appendChild(tr);
     });
-    if (!fin.entries.length) { const tr = document.createElement("tr"); const c = cellTd(tr, "No entries recorded yet."); c.colSpan = 7; body.appendChild(tr); }
+    if (!fin.entries.length) { const tr = document.createElement("tr"); const c = cellTd(tr, "No entries recorded yet."); c.colSpan = 9; body.appendChild(tr); }
     document.getElementById("finForm").style.display = canFinanceWrite() ? "" : "none";
   }
 
@@ -295,6 +319,96 @@
     downloadCsv("naes-speak-up.csv", [["Date", "Category", "Message", "Contact", "Status"]].concat(rows.map(f => [f.created_at, f.category, f.message, f.contact || "", f.status])));
   }
 
+  /* ---------------- Audit ---------------- */
+  const au = { rows: [], tab: "ledger" };
+  const stamp = s => s ? new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  function auSetTab(t) {
+    au.tab = t;
+    $("auLedger").style.display = t === "ledger" ? "" : "none"; $("auLog").style.display = t === "log" ? "" : "none";
+    document.querySelectorAll("[data-atab]").forEach(b => b.classList.toggle("alt", b.dataset.atab !== t));
+    if (t === "log") loadAuditLog();
+  }
+  async function loadAuditLedger() {
+    setMsg("auMsg", "Loading…", "ok");
+    const r = await sb.rpc("naes_audit_ledger", { p_limit: 1000 });
+    if (r.error) { setMsg("auMsg", friendly(r.error), "err"); return; }
+    au.rows = arr(r.data); setMsg("auMsg", "", "ok"); renderAudit();
+  }
+  function auFiltered() {
+    const f = $("auFilter").value, q = ($("auSearch").value || "").trim().toLowerCase();
+    return au.rows.filter(x => {
+      if (f === "voided") return x.voided;
+      if (f !== "all" && x.voided) return false;
+      if (f === "no_receipt" && x.receipt_path) return false;
+      if (f === "unreviewed" && x.audit_status) return false;
+      if (f === "query" && x.audit_status !== "query") return false;
+      if (f === "verified" && x.audit_status !== "verified") return false;
+      return !q || [x.category, x.description, x.event_title, x.created_by].join(" ").toLowerCase().includes(q);
+    });
+  }
+  function renderAudit() {
+    const live = au.rows.filter(x => !x.voided);
+    const cards = clear("auCards");
+    [["Entries", live.length, ""], ["Missing a receipt", live.filter(x => !x.receipt_path).length, live.some(x => !x.receipt_path) ? "bad" : "good"],
+     ["Not yet reviewed", live.filter(x => !x.audit_status).length, ""], ["Open queries", live.filter(x => x.audit_status === "query").length, live.some(x => x.audit_status === "query") ? "bad" : "good"],
+     ["Verified", live.filter(x => x.audit_status === "verified").length, "good"]].forEach(c => {
+      const d = document.createElement("div"); d.className = "ov-card" + (c[2] ? " " + c[2] : "");
+      const l = document.createElement("span"); l.textContent = c[0]; const b = document.createElement("b"); b.textContent = c[1]; d.appendChild(l); d.appendChild(b); cards.appendChild(d);
+    });
+    const body = clear("auRows"), list = auFiltered();
+    list.forEach(x => {
+      const tr = document.createElement("tr"); if (x.voided) tr.style.opacity = ".55";
+      cellTd(tr, dshort(x.entry_date)); cellTd(tr, x.entry_type === "income" ? "Income" : "Expense"); cellTd(tr, x.category);
+      const dc = cellTd(tr, x.description + (x.voided ? " (VOIDED: " + (x.void_reason || "") + ")" : "")); dc.style.whiteSpace = "normal"; dc.style.minWidth = "180px";
+      cellTd(tr, money(x.amount), "num"); cellTd(tr, x.created_by || "—");
+      const rc = cellTd(tr, "");
+      if (x.receipt_path) btn(rc, "View", true, () => openReceipt(x.receipt_path, "auMsg")); else rc.textContent = x.voided ? "—" : "Missing";
+      const st = cellTd(tr, x.audit_status === "verified" ? "✔ Verified" + (x.audited_by ? " by " + x.audited_by : "") : x.audit_status === "query" ? "? Query: " + (x.audit_note || "") : "—"); st.style.whiteSpace = "normal";
+      const a = cellTd(tr, "");
+      if (can("audit_write") && !x.voided) {
+        if (x.audit_status !== "verified") btn(a, "Verify", false, () => auSet(x, "verified"));
+        btn(a, "Query", true, () => auSet(x, "query"));
+        if (x.audit_status) btn(a, "Clear", true, () => auSet(x, "clear"));
+      }
+      body.appendChild(tr);
+    });
+    if (!list.length) { const tr = document.createElement("tr"); const c = cellTd(tr, "Nothing matches this filter."); c.colSpan = 9; body.appendChild(tr); }
+  }
+  async function auSet(x, status) {
+    let note = null;
+    if (status === "query") {
+      note = prompt("What needs explaining or supporting? The Treasurer will see this note.", x.audit_note || "");
+      if (note === null) return; note = note.trim();
+      if (note.length < 3) { setMsg("auMsg", "Add a note of at least 3 characters.", "err"); return; }
+    }
+    const r = await sb.rpc("naes_audit_set", { p_entry_id: x.id, p_status: status, p_note: note });
+    if (r.error || (r.data && r.data.ok === false)) { setMsg("auMsg", r.error ? friendly(r.error) : r.data.message, "err"); return; }
+    await loadAuditLedger(); setMsg("auMsg", "Saved.", "ok");
+  }
+  function auCsv() {
+    const L = auFiltered(); if (!L.length) { setMsg("auMsg", "Nothing to export for this filter.", "err"); return; }
+    const head = ["Date", "Type", "Category", "Description", "Event", "Amount (NGN)", "Recorded by", "Receipt attached", "Voided", "Void reason", "Audit status", "Auditor note", "Audited by", "Audited at"];
+    const lines = [head.map(csvCell).join(",")].concat(L.map(x => [x.entry_date, x.entry_type, x.category, x.description, x.event_title, x.amount, x.created_by, x.receipt_path ? "Yes" : "No", x.voided ? "Yes" : "No", x.void_reason, x.audit_status || "Not reviewed", x.audit_note, x.audited_by, stamp(x.audited_at)].map(csvCell).join(",")));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "naes-audit-ledger-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function loadAuditLog() {
+    setMsg("auMsg", "Loading…", "ok");
+    const r = await sb.rpc("naes_audit_log", { p_limit: 300, p_action: $("alAction").value.trim() || null, p_from: $("alFrom").value || null, p_to: $("alTo").value || null });
+    if (r.error) { setMsg("auMsg", friendly(r.error), "err"); return; }
+    setMsg("auMsg", "", "ok");
+    const body = clear("alRows"), rows = arr(r.data);
+    rows.forEach(x => {
+      const tr = document.createElement("tr");
+      cellTd(tr, stamp(x.at)); cellTd(tr, x.actor_email || "—"); cellTd(tr, x.action); cellTd(tr, String(x.target == null ? "" : x.target).slice(0, 40));
+      let d = ""; try { d = x.detail ? JSON.stringify(x.detail) : ""; } catch (e) { d = ""; }
+      const dc = cellTd(tr, d.length > 160 ? d.slice(0, 160) + "…" : d); dc.style.whiteSpace = "normal"; dc.style.minWidth = "200px"; if (d.length > 160) dc.title = d;
+      body.appendChild(tr);
+    });
+    if (!rows.length) { const tr = document.createElement("tr"); const c = cellTd(tr, "No activity matches these filters."); c.colSpan = 5; body.appendChild(tr); }
+  }
+  EXT.audit = { load: async () => { auSetTab("ledger"); await loadAuditLedger(); } };
+
   /* ---------------- Wiring ---------------- */
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-ftab]").forEach(b => b.addEventListener("click", () => showFinTab(b.dataset.ftab)));
@@ -306,10 +420,14 @@
       const amount = Number($("finAmount").value);
       if (!Number.isFinite(amount) || amount <= 0) { setMsg("finMsg", "Enter an amount greater than zero.", "err"); return; }
       $("finSave").disabled = true;
+      let receiptPath = null;
+      const rf = $("finReceipt").files[0];
+      if (rf) { try { receiptPath = await uploadFinanceReceipt(rf); } catch (err) { $("finSave").disabled = false; setMsg("finMsg", err.message, "err"); return; } }
       const r = await sb.rpc("naes_finance_add_entry", { p_type: $("finType").value, p_category: $("finCategory").value, p_description: $("finDesc").value,
-        p_amount: amount, p_event_id: $("finEvent").value || null, p_date: $("finDate").value || null });
+        p_amount: amount, p_event_id: $("finEvent").value || null, p_date: $("finDate").value || null, p_receipt_path: receiptPath });
       $("finSave").disabled = false;
-      if (r.error || (r.data && r.data.ok === false)) { setMsg("finMsg", r.error ? friendly(r.error) : r.data.message, "err"); return; }
+      if (r.error || (r.data && r.data.ok === false)) { if (receiptPath) sb.storage.from("finance-receipts").remove([receiptPath]); setMsg("finMsg", r.error ? friendly(r.error) : r.data.message, "err"); return; }
+      $("finReceipt").value = "";
       $("finAmount").value = ""; $("finDesc").value = ""; $("finCategory").value = "";
       await EXT.finance.load(); setMsg("finMsg", "Entry recorded.", "ok");
     });
@@ -321,6 +439,18 @@
       const f = $("anImage").files[0];
       if (!f) { $("anImagePrev").style.display = an.image ? "" : "none"; if (an.image) $("anImg").src = imgUrl(an.image); return; }
       $("anImg").src = URL.createObjectURL(f); $("anImagePrev").style.display = ""; $("anImgRemove").checked = false;
+    });
+    document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => auSetTab(b.dataset.atab)));
+    $("auRefresh").addEventListener("click", () => { if (au.tab === "log") loadAuditLog(); else loadAuditLedger(); });
+    $("auFilter").addEventListener("change", renderAudit); $("auSearch").addEventListener("input", renderAudit);
+    $("auCsv").addEventListener("click", auCsv); $("alApply").addEventListener("click", loadAuditLog);
+    $("finAttach").addEventListener("change", async () => {
+      const f = $("finAttach").files[0]; if (!f || !attachTarget) return;
+      setMsg("finMsg", "Uploading receipt…", "ok");
+      let path; try { path = await uploadFinanceReceipt(f); } catch (err) { setMsg("finMsg", err.message, "err"); return; }
+      const r = await sb.rpc("naes_finance_attach_receipt", { p_entry_id: attachTarget.id, p_path: path });
+      if (r.error || (r.data && r.data.ok === false)) { sb.storage.from("finance-receipts").remove([path]); setMsg("finMsg", r.error ? friendly(r.error) : r.data.message, "err"); return; }
+      await EXT.finance.load(); setMsg("finMsg", "Receipt attached.", "ok");
     });
     $("fbSearch").addEventListener("input", () => renderFeedback());
     $("fbExport").addEventListener("click", exportFeedback);
