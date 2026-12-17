@@ -322,6 +322,21 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
           <h3 class="fh">Record a cash payment</h3>
           <form id="tpCashForm" class="fform" novalidate><label>Matric or registration number<input id="tpCashReg" autocomplete="off" placeholder="e.g. ERT/2022/041"></label><div style="align-self:end"><button class="btn" type="submit">Look up</button></div></form>
         </div>
+        <div id="tpRemWrap" style="display:none">
+          <h3 class="fh">Remind students who have not paid</h3>
+          <p class="hint">Write the reminder once, then press Send beside each student. WhatsApp opens on that student's chat with the message already typed; press Send there. Students who already have a payment waiting for verification are left out. Each press is recorded so you can see who has been reminded.</p>
+          <label class="wide">Reminder message<textarea id="tpRemText" rows="5" maxlength="900"></textarea></label>
+          <small class="hint">Words in curly brackets are filled in for each student: {name}, {amount}, {session}, {account} and {link}.</small>
+          <div class="bar"><button class="btn" id="tpRemSave" type="button">Save message</button><small id="tpRemPrev" style="align-self:center"></small></div>
+          <div class="msg" id="tpRemBox" role="status"></div>
+          <div class="fform">
+            <label>Show<select id="tpRemFilter"><option value="notyet">Not reminded yet</option><option value="done">Already reminded</option><option value="all">Everyone who has not paid</option></select></label>
+            <label>Level<select id="tpRemLevel"><option value="">All levels</option></select></label>
+            <label>Search<input id="tpRemQ" type="search" placeholder="Name or matric number"></label>
+          </div>
+          <small class="hint" id="tpRemCount"></small>
+          <div class="scroll tp-cards"><table><thead><tr><th>Student</th><th>Matric No.</th><th>Level</th><th class="num">Amount</th><th>Phone</th><th>Last reminded</th><th>Action</th></tr></thead><tbody id="tpRemRows"></tbody></table></div>
+        </div>
         <h3 class="fh">Month-end report</h3>
         <div class="fform">
           <label>Report for<select id="tpRepPeriod"><option value="month">A month</option><option value="session">Current session</option></select></label>

@@ -76,6 +76,7 @@ async function load(silent){
   $("tpCashWrap").style.display=can("payments_write")?"":"none";
   if(!silent)say("tpMsg","","ok");
   render();
+  if(!silent){try{await loadReminders()}catch(e){}}
   if(!timer)timer=setInterval(()=>{const s=$("secPayments");if(s&&s.style.display!=="none"&&!document.hidden&&!working)load(true)},60000);
 }
 async function decide(r,status){
@@ -154,6 +155,62 @@ async function report(){
   w.document.open();w.document.write(html);w.document.close();
   const pb=w.document.getElementById("pb");if(pb)pb.addEventListener("click",()=>w.print());
 }
+/* ---- Reminders for students who have not paid ---- */
+let rem={list:[],tpl:"",session:""};
+function waNumber(phone){let d=String(phone||"").replace(/\D/g,"");if(d.startsWith("0"))d="234"+d.slice(1);else if(d.length===10)d="234"+d;return d.length>=12?d:""}
+function fill(tpl,x){
+  return String(tpl).replace(/\{name\}/g,x.full_name||"").replace(/\{amount\}/g,naira(x.amount_due)).replace(/\{session\}/g,rem.session||"")
+    .replace(/\{link\}/g,location.origin+"/pay").replace(/\{account\}/g,BANK_NAME+", "+ACCOUNT_NUMBER+" ("+ACCOUNT_NAME+")");
+}
+function remFiltered(){
+  const f=val("tpRemFilter")||"notyet",lv=val("tpRemLevel"),q=val("tpRemQ").trim().toUpperCase();
+  return rem.list.filter(x=>(f==="all"||(f==="done"?x.reminded_times>0:x.reminded_times===0))&&(!lv||x.level===lv)&&(!q||((x.full_name||"")+" "+x.reg_no).toUpperCase().includes(q)));
+}
+function renderReminders(){
+  const body=$("tpRemRows");if(!body)return;body.textContent="";
+  const list=remFiltered();
+  list.forEach(x=>{
+    const tr=document.createElement("tr");
+    cell(tr,x.full_name||"-","Student");cell(tr,x.reg_no,"Matric No.");cell(tr,x.level||"","Level");
+    const am=cell(tr,naira(x.amount_due),"Amount");am.className="num";
+    cell(tr,x.phone||"-","Phone");cell(tr,x.reminded_at?dt(x.reminded_at)+(x.reminded_times>1?" ("+x.reminded_times+" times)":""):"Not yet","Last reminded");
+    const ac=cell(tr,"","Action");
+    if(waNumber(x.phone))btn(ac,x.reminded_times>0?"Send again":"Send reminder",x.reminded_times>0,()=>sendReminder(x));else ac.textContent="No valid number";
+    body.appendChild(tr);
+  });
+  if(!list.length){const tr=document.createElement("tr"),c=cell(tr,"No students match this view.");c.colSpan=7;body.appendChild(tr)}
+  const done=rem.list.filter(x=>x.reminded_times>0).length;
+  put("tpRemCount",rem.list.length+" student"+(rem.list.length===1?"":"s")+" yet to pay · "+done+" reminded · "+(rem.list.length-done)+" not yet reminded");
+  const first=rem.list[0];put("tpRemPrev",first?"Preview: "+fill($("tpRemText").value,first).slice(0,200)+(fill($("tpRemText").value,first).length>200?"…":""):"");
+}
+async function sendReminder(x){
+  const num=waNumber(x.phone);if(!num)return;
+  window.open("https://wa.me/"+num+"?text="+encodeURIComponent(fill($("tpRemText").value,x)),"_blank","noopener");
+  const r=await sb.rpc("naes_reminder_mark",{p_reg_no:x.reg_no});
+  if(r.error){say("tpRemBox","Opened WhatsApp, but could not record the reminder.","err");return}
+  x.reminded_at=new Date().toISOString();x.reminded_times=(x.reminded_times||0)+1;renderReminders();
+}
+async function loadReminders(){
+  const wrap=$("tpRemWrap");if(!wrap)return;
+  if(!can("payments_write")){wrap.style.display="none";return}
+  const [g,c]=await Promise.all([sb.rpc("naes_reminder_get"),sb.rpc("naes_unpaid_contacts")]);
+  if(g.error||c.error){wrap.style.display="none";return}
+  wrap.style.display="";
+  rem.tpl=(g.data&&g.data.message)||"";rem.session=(g.data&&g.data.session)||"";rem.list=Array.isArray(c.data)?c.data:[];
+  $("tpRemText").value=rem.tpl;
+  const sel=$("tpRemLevel"),keep=sel.value;sel.textContent="";
+  const all=document.createElement("option");all.value="";all.textContent="All levels";sel.appendChild(all);
+  [...new Set(rem.list.map(x=>x.level).filter(Boolean))].sort().forEach(l=>{const o=document.createElement("option");o.value=l;o.textContent=l;sel.appendChild(o)});
+  sel.value=keep;
+  renderReminders();
+}
+on("tpRemSave","click",async()=>{
+  const r=await sb.rpc("naes_reminder_save",{p_message:$("tpRemText").value});
+  if(r.error||(r.data&&r.data.ok===false)){say("tpRemBox",(r.data&&r.data.message)||why(r.error),"err");return}
+  rem.tpl=$("tpRemText").value;say("tpRemBox","Reminder saved. It will be used for every Send button.","ok");renderReminders();
+});
+["tpRemFilter","tpRemLevel","tpRemQ"].forEach(i=>on(i,"input",renderReminders));
+on("tpRemText","input",renderReminders);
 on("tpRepBtn","click",report);
 (function(){const m=$("tpRepMonth");if(m){const d=new Date();m.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}})();
 on("tpCsv","click",csv);on("tpRefresh","click",()=>load());
