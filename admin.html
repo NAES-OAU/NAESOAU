@@ -86,7 +86,7 @@ body[data-theme="dark"] .scroll{border-color:#3d3a4c}body[data-theme="dark"] tab
 </style>
 
 <style id="admin-ext-ui">
-.tp-cards.as-cards thead{display:none}.tp-cards.as-cards table,.tp-cards.as-cards tbody,.tp-cards.as-cards tr,.tp-cards.as-cards td{display:block;width:100%}.tp-cards.as-cards tr{border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;margin:0 0 12px;padding:6px 2px}.tp-cards.as-cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.tp-cards.as-cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--adm-muted,#777287)}.tp-warn{display:block;margin-top:4px;color:#b3261e;font-size:12px;font-weight:700;line-height:1.4}body[data-theme="dark"] .tp-warn{color:#ffb4ab}
+.tp-cards.as-cards thead{display:none}.tp-cards.as-cards table,.tp-cards.as-cards tbody,.tp-cards.as-cards tr,.tp-cards.as-cards td{display:block;width:100%}.tp-cards.as-cards tr{border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;margin:0 0 12px;padding:6px 2px}.tp-cards.as-cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border:0;text-align:right}.tp-cards.as-cards td::before{content:attr(data-label);font-weight:700;text-align:left;color:var(--adm-muted,#777287)}.ga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}.ga-item{position:relative;display:grid;gap:6px;padding:8px;border:1px solid var(--adm-line,#e9e5f1);border-radius:12px}.ga-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.ga-item input{width:100%;box-sizing:border-box}.ga-cover{position:absolute;top:14px;left:14px;padding:2px 9px;border-radius:999px;background:#d9b04a;color:#1b1240;font-size:12px;font-weight:800}.tp-warn{display:block;margin-top:4px;color:#b3261e;font-size:12px;font-weight:700;line-height:1.4}body[data-theme="dark"] .tp-warn{color:#ffb4ab}
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:12px 0 18px}
 .ov-card{display:block;width:100%;text-align:left;padding:14px;border:1px solid var(--adm-line,#e9e5f1);border-radius:14px;background:var(--adm-surface,#fff);color:var(--adm-ink,#21194a);text-decoration:none;cursor:pointer;font:inherit}
 .ov-card:hover{border-color:#8e6aba}.ov-card span{display:block;font-size:11px;font-weight:700;color:var(--adm-muted,#777287)}.ov-card b{display:block;margin-top:6px;font-size:24px;letter-spacing:-.03em}
@@ -176,6 +176,7 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
           <button type="button" class="rail-link" data-section="feedback" id="navFeedback"><span>✉</span><span><b>Speak Up</b><small>Member messages</small></span></button>
           <button type="button" class="rail-link" data-section="finance" id="navFinance"><span>₦</span><span><b>Finance</b><small>Income, expenses, reconciliation</small></span></button>
           <button type="button" class="rail-link" data-section="audit" id="navAudit"><span>◎</span><span><b>Audit</b><small>Review receipts and records</small></span></button>
+          <button type="button" class="rail-link" data-section="gallery" id="navGallery"><span>▣</span><span><b>Gallery</b><small>Albums and event photos</small></span></button>
           <button type="button" class="rail-link" data-section="comms" id="navComms"><span>✎</span><span><b>Announcements</b><small>Student notices and updates</small></span></button>
           <button type="button" class="rail-link" data-section="exec" id="navExec"><span>♙</span><span><b>Executive Accounts</b><small>Roles and access</small></span></button>
           <button type="button" class="rail-link" data-section="settings" id="navSettings"><span>⚙</span><span><b>Settings</b><small>Portal controls</small></span></button>
@@ -250,6 +251,33 @@ body[data-theme="dark"] .pos{color:#6fd6a0}body[data-theme="dark"] .neg{color:#f
             <div style="align-self:end"><button class="btn" id="alApply" type="button">Show</button></div>
           </div>
           <div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="alRows"></tbody></table></div>
+        </div>
+      </div>
+      <div id="secGallery" style="display:none">
+        <h2 style="font-size:20px">Gallery</h2>
+        <p class="hint">Make an album for each event and group albums into sections. Upload photos into an album, then Publish it. Visitors only see albums marked Published.</p>
+        <div class="msg" id="gaMsg" role="status"></div>
+        <div id="gaList">
+          <h3 class="fh">New album</h3>
+          <form id="gaForm" class="fform" novalidate>
+            <label>Album title<input id="gaTitle" maxlength="120" placeholder="e.g. Freshers' Week 2026"></label>
+            <label>Section<input id="gaSection" list="gaSections" maxlength="60" placeholder="e.g. Orientation"><datalist id="gaSections"></datalist></label>
+            <label>Linked event (optional)<select id="gaEvent"><option value="">None</option></select></label>
+            <label>Date<input id="gaDate" type="date"></label>
+            <label class="wide">Description (optional)<textarea id="gaDesc" rows="2" maxlength="500"></textarea></label>
+            <div class="wide"><button class="btn" type="submit" id="gaSave">Create album</button> <button class="btn alt" type="button" id="gaCancel" style="display:none">Cancel editing</button></div>
+          </form>
+          <h3 class="fh">Albums</h3>
+          <div class="scroll"><table><thead><tr><th>Cover</th><th>Album</th><th>Section</th><th>Event</th><th>Date</th><th class="num">Photos</th><th>Status</th><th>Action</th></tr></thead><tbody id="gaRows"></tbody></table></div>
+        </div>
+        <div id="gaAlbum" style="display:none">
+          <div class="bar"><button class="btn alt" id="gaBack" type="button">&larr; All albums</button><b id="gaAlbumTitle" style="align-self:center"></b></div>
+          <div class="fform">
+            <label class="wide">Add photos (JPG, PNG or WebP, up to 40 at a time)<input id="gaFiles" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+            <div style="align-self:end"><button class="btn" id="gaUpload" type="button">Upload selected photos</button></div>
+          </div>
+          <small class="hint" id="gaProg"></small>
+          <div class="ga-grid" id="gaItems"></div>
         </div>
       </div>
       <div id="secComms" style="display:none">
@@ -403,6 +431,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Pa
 <script src="common.js" defer></script>
 <script src="admin-ext.js" defer></script>
 <script src="admin-payments.js" defer></script>
+<script src="admin-gallery.js" defer></script>
 <script src="admin.js" defer></script>
 <script src="menu.js" defer></script>
 </body></html>

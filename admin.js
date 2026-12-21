@@ -61,8 +61,8 @@ function findDups(){
 }
 let activeSection="overview";
 let loadedSections=new Set();
-const SECTION_IDS={overview:"secOverview",students:"secStudents",payments:"secPayments",feedback:"secFeedback",finance:"secFinance",audit:"secAudit",comms:"secComms",exec:"secExec",settings:"secSettings"};
-const SECTION_OK={overview:()=>access.perms.length>0,students:()=>can("students_read"),payments:()=>can("payments_read"),feedback:()=>can("feedback_read"),finance:canFinance,audit:()=>can("audit_read")||can("audit_write")||can("admins"),comms:canComms,exec:()=>can("admins"),settings:()=>can("settings")};
+const SECTION_IDS={overview:"secOverview",students:"secStudents",payments:"secPayments",feedback:"secFeedback",finance:"secFinance",audit:"secAudit",gallery:"secGallery",comms:"secComms",exec:"secExec",settings:"secSettings"};
+const SECTION_OK={overview:()=>access.perms.length>0,students:()=>can("students_read"),payments:()=>can("payments_read"),feedback:()=>can("feedback_read"),finance:canFinance,audit:()=>can("audit_read")||can("audit_write")||can("admins"),gallery:()=>can("gallery_write")||can("admins"),comms:canComms,exec:()=>can("admins"),settings:()=>can("settings")};
 const sectionOk=k=>!!SECTION_OK[k]&&SECTION_OK[k]();
 const ext=n=>window.NAES_EXT&&window.NAES_EXT[n]?window.NAES_EXT[n].load():Promise.resolve();
 function activateSection(key,force=false){
@@ -97,6 +97,7 @@ async function loadSection(key){
     }else if(key==="overview"){await ext("overview")
     }else if(key==="finance"){await ext("finance")
     }else if(key==="audit"){await ext("audit")
+    }else if(key==="gallery"){await window.NAES_GALLERY.load()
     }else if(key==="comms"){await ext("comms")
     }else if(key==="payments"){await window.NAES_PAYMENTS.load()
     }
@@ -122,14 +123,14 @@ async function loadAdmin(){
   showEl("login",false);showEl("mfaForm",false);showEl("data",true);
   showEl("navStudents",can("students_read"));showEl("navFeedback",can("feedback_read"));showEl("navExec",can("admins"));showEl("navSettings",can("settings"));
   showEl("navEvents",can("admins")||can("event_payments_review"));
-  showEl("navOverview",access.perms.length>0);showEl("navPayments",can("payments_read"));showEl("navFinance",canFinance());showEl("navAudit",sectionOk("audit"));showEl("navComms",canComms());
+  showEl("navOverview",access.perms.length>0);showEl("navPayments",can("payments_read"));showEl("navFinance",canFinance());showEl("navAudit",sectionOk("audit"));showEl("navGallery",sectionOk("gallery"));showEl("navComms",canComms());
   Object.values(SECTION_IDS).forEach(id=>showEl(id,false));
   showEl("csvPay",can("payments_read"));
   const s=await sb.from("app_settings").select("value").eq("key","session").maybeSingle();
   if(s.data)session=s.data.value;
   $("sessInput").value=session;
   regs=[];allPays=[];pays={};pu={};ru={};loadedSections=new Set();
-  const preferred=sectionOk(activeSection)?activeSection:["overview","payments","students","feedback","finance","audit","comms","exec","settings"].find(sectionOk);
+  const preferred=sectionOk(activeSection)?activeSection:["overview","payments","students","feedback","finance","audit","gallery","comms","exec","settings"].find(sectionOk);
   if(preferred)activateSection(preferred,true);
   refreshMfaUi();
   if(!access.perms.length)say("dmsg","You are signed in but have no access yet. Ask a Super Admin to check your role.","err");
@@ -439,7 +440,7 @@ $("logRefresh").addEventListener("click",loadLog);
 
 /* Already signed in on this device? Go straight to the dashboard. */
 /* Access by Role: The General ticks what each role can do (stored in role_access). */
-const PERM_LABELS=[["students_read","View members & dues","Members & Dues list"],["students_write","Edit members","Change or delete member records"],["payments_read","View payments","See dues payments"],["payments_write","Approve payments","Approve, reject, record cash"],["finance_read","View finance","Finance summary and ledger"],["finance_write","Record income & expenses","Add or void ledger entries"],["feedback_read","Read Speak Up","Member messages"],["feedback_write","Manage Speak Up","Reply, resolve and export"],["comms_write","Post announcements","Create and publish notices"],["event_payments_review","Review event payments","Approve or reject ticket payments"],["settings","Portal settings","Session and clean-up"],["promote","Promote students","Move everyone up a level"],["audit_read","View audit section","Ledger, receipts and activity log (read-only)"],["audit_write","Sign off audit","Mark entries Verified or raise a Query"]];
+const PERM_LABELS=[["students_read","View members & dues","Members & Dues list"],["students_write","Edit members","Change or delete member records"],["payments_read","View payments","See dues payments"],["payments_write","Approve payments","Approve, reject, record cash"],["finance_read","View finance","Finance summary and ledger"],["finance_write","Record income & expenses","Add or void ledger entries"],["feedback_read","Read Speak Up","Member messages"],["feedback_write","Manage Speak Up","Reply, resolve and export"],["comms_write","Post announcements","Create and publish notices"],["event_payments_review","Review event payments","Approve or reject ticket payments"],["settings","Portal settings","Session and clean-up"],["promote","Promote students","Move everyone up a level"],["audit_read","View audit section","Ledger, receipts and activity log (read-only)"],["audit_write","Sign off audit","Mark entries Verified or raise a Query"],["gallery_write","Manage gallery","Create albums and upload photos"]];
 const PERM_PAIRS={students_write:"students_read",payments_write:"payments_read",finance_write:"finance_read",feedback_write:"feedback_read",audit_write:"audit_read"};
 let raData=[];
 async function loadRoleAccess(){
