@@ -118,6 +118,7 @@ async function prepare(file){
   const full=await draw(1920,.85),thumb=await draw(480,.78);if(bmp.close)bmp.close();
   return {full,thumb};
 }
+const reason=e=>{const m=String((e&&(e.message||e.error))||e||"unknown error");return m.includes("row-level security")||m.includes("permission denied")?"not allowed by the database: run the gallery SQL fix":m.slice(0,100)};
 async function uploadOne(file){
   const p=await prepare(file),id=crypto.randomUUID(),path=id+".jpg",tp=id+"-t.jpg",bk=sb.storage.from(BUCKET);
   let r=await bk.upload(path,p.full.blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});if(r.error)throw r.error;
@@ -134,10 +135,10 @@ $("gaUpload").addEventListener("click",async()=>{
   const queue=files.slice(),failed=[];let done=0;
   const tick=()=>{$("gaProg").textContent="Uploaded "+done+" of "+files.length+(failed.length?" ("+failed.length+" failed)":"")+"…"};tick();
   await Promise.all([1,2,3].map(async()=>{
-    while(queue.length){const f=queue.shift();try{await uploadOne(f)}catch(e){failed.push(f.name)}done++;tick()}
+    while(queue.length){const f=queue.shift();try{await uploadOne(f)}catch(e){failed.push(f.name+" ("+reason(e)+")")}done++;tick()}
   }));
   busy=false;$("gaUpload").disabled=false;$("gaFiles").value="";
-  $("gaProg").textContent=failed.length?"Finished. These did not upload: "+failed.join(", "):"All "+files.length+" photo"+(files.length===1?"":"s")+" uploaded.";
+  $("gaProg").textContent=failed.length?"Finished. These did not upload: "+failed.join("; "):"All "+files.length+" photo"+(files.length===1?"":"s")+" uploaded.";
   await loadItems();await load();
 });
 $("gaBack").addEventListener("click",backToList);
